@@ -1,0 +1,19 @@
+# Your own projects stay on your computer: only the empty folder is published.
+Storyboard/projects/*
+!Storyboard/projects/.gitkeep
+
+# Safety copies the updater makes before it replaces program files
+Storyboard/.before-update/
+
+# Personal notes and working files
+promo/
+FLOATING_MEMORY.md
+AUDIT_*.md
+
+# Python and editor leftovers
+__pycache__/
+*.pyc
+.claude/
+.vscode/
+.DS_Store
+Thumbs.db

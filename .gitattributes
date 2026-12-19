@@ -1,0 +1,3 @@
+# Start files must keep the line endings their system needs, whatever computer publishes them.
+*.sh text eol=lf
+*.bat text eol=crlf
