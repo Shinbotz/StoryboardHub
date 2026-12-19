@@ -10,7 +10,9 @@ It works for any kind of project: a game, a website, a video, a book, a room mak
 
 ![A Storyboard Hub board. This one is a realtor getting a home ready to sell: every room is a card, and the AI's staging ideas come back as cards to keep or reject.](docs/board-realtor.png)
 
-▶ **[Watch the one-minute video](docs/storyboard-hub-promo.mp4)**
+[![Watch the one-minute Storyboard Hub video on YouTube](docs/video-poster.jpg)](https://youtu.be/eqLln8LIyiA)
+
+▶ **[Watch the one-minute video on YouTube](https://youtu.be/eqLln8LIyiA)**
 
 *The pictures on this page are example boards made to show how it looks.*
 
