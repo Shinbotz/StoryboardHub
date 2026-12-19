@@ -410,7 +410,10 @@ body.ws #ws{display:flex}
  <p id="projSetNote" class="snote" hidden style="margin:0">Each project has more settings (project type, AIs, linked folders, cleanup…): open the project, then ⚙ Settings.</p>
   <details class="sg g-upd" id="updBox"><summary class="sgrp">⬆ Check for an update <em class="cost free">No AI tokens</em></summary><div>
     <p class="snote" id="updNote"></p>
-    <p class="snote">To update: download the newer Storyboard Hub zip and <b>do not unzip it</b>. Then press the button and pick the zip. Your projects are not touched, a safety copy is saved first, and the board closes itself so you can start the new version.</p>
+    <div id="updGet" hidden><p class="snote">Press <b>Download and install</b> and the board fetches the newest version from <b id="updFrom"></b> and swaps it in. It only goes online for this when you press the button. Your projects are not touched, a safety copy is saved first, and the board closes itself so you can start the new version.</p>
+    <div class="srow"><button id="updGetBtn">⬇ Download and install</button></div>
+    <p class="snote">Or do it by hand: download the newer Storyboard Hub zip, <b>do not unzip it</b>, then press the button below and pick it.</p></div>
+    <p class="snote" id="updHow">To update: download the newer Storyboard Hub zip and <b>do not unzip it</b>. Then press the button and pick the zip. Your projects are not touched, a safety copy is saved first, and the board closes itself so you can start the new version.</p>
     <div class="srow"><button id="updBtn">⬆ Choose the zip…</button><input type="file" id="updFile" accept=".zip,application/zip" hidden></div></div></details>
   <p class="snote pj" style="margin:0">To update Storyboard Hub itself, open ⚙ Settings from the <b>All projects</b> page.</p>
   <div class="mrow"><span class="snote" id="verNote" style="margin:0"></span><a id="tipLink" hidden target="_blank" rel="noopener">☕ Like it? Buy me a coffee ↗</a><span class="spacer"></span><button id="setClose" class="pri">Done</button></div>
@@ -1824,22 +1827,25 @@ function bkAuto(){const P=S.project;if(!P||S.view==='setup'||localStorage.getIte
 setInterval(()=>{if(S.project&&!document.hidden)bkLoad()},36e5);
 $('#bkAuto').onchange=e=>{const P=S.project;if(!P)return;if(e.target.checked){localStorage.setItem('sbh.autobk:'+P,'1');toast('Daily backup is on for '+P+'.');bkAuto()}else{localStorage.removeItem('sbh.autobk:'+P);toast('Daily backup is off. The 💾 button still works.')}};
 /* version: shown at the foot of Settings. version.json may name an "updates" address (the project's own version.json online, once it is
-   published); only then does the board look there, and it only ever tells you a newer version exists. It never downloads or installs anything. */
+   published); only then does the board look there, and all that does is tell you a newer version exists. version.json may also name a
+   "zip" address: then Settings shows Download and install, and the server fetches that zip only when the user presses it. */
 async function verShow(){const el=$('#verNote');try{if(!S.ver)S.ver=await (await fetch('version.json',{cache:'no-store'})).json()}catch{S.ver={}}
-  const v=S.ver.version,un=$('#updNote'),tl=$('#tipLink'),tip=/^https:\/\//.test(S.ver.tip||'');tl.hidden=!tip;if(tip)tl.href=S.ver.tip;el.textContent=v?'Storyboard Hub '+v:'';un.textContent=v?`You have version ${v}.`:'';if(!v||!/^https:\/\//.test(S.ver.updates||''))return;
+  const v=S.ver.version,un=$('#updNote'),tl=$('#tipLink'),tip=/^https:\/\//.test(S.ver.tip||'');tl.hidden=!tip;if(tip)tl.href=S.ver.tip;el.textContent=v?'Storyboard Hub '+v:'';un.textContent=v?`You have version ${v}.`:'';const zip=/^https:\/\//.test(S.ver.zip||'');$('#updGet').hidden=!zip;$('#updHow').hidden=zip;if(zip)$('#updFrom').textContent=(S.ver.page||S.ver.zip).replace(/^https:\/\//,'').split('/').slice(0,3).join('/');if(!v||!/^https:\/\//.test(S.ver.updates||''))return;
   try{if(!S.verNew)S.verNew=await (await fetch(S.ver.updates,{cache:'no-store'})).json();const n=S.verNew.version,num=x=>String(x).split('.').map(Number),a=num(n),b=num(v);
     let newer=false;for(let i=0;i<3;i++){if((a[i]||0)!==(b[i]||0)){newer=(a[i]||0)>(b[i]||0);break}}
     if(newer){el.textContent=`Storyboard Hub ${v} · version ${n} is out`;if(/^https:\/\//.test(S.verNew.page||'')){const l=document.createElement('a');l.href=S.verNew.page;l.target='_blank';l.rel='noopener';l.textContent=' Get it ↗';el.appendChild(l)}}
     else el.textContent=`Storyboard Hub ${v} · up to date`;un.textContent=newer?`You have version ${v}. Version ${n} is out.`:`You have version ${v}, which is the newest.`}catch{un.textContent=`You have version ${v}. The board could not reach the update page to check for a newer one.`}}
-/* Update: the user picks a newer Storyboard Hub zip; the server's update.py replaces the program files (never anything in
+/* Update: the user picks a newer Storyboard Hub zip, or presses Download and install and the server fetches it; update.py replaces the program files (never anything in
    projects/), saves a safety copy first, then stops itself so the next start is the new version all the way through. */
 $('#updBtn').onclick=()=>$('#updFile').click();
-$('#updFile').onchange=async()=>{const f=$('#updFile').files[0];$('#updFile').value='';if(!f)return;
-  const send=async q=>{const r=await fetch('/api/update'+q,{method:'POST',headers:{'Content-Type':'application/zip'},body:f}),j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'HTTP '+r.status);return j};
+const updSend=async(q,f)=>{const r=await fetch('/api/update'+q,f?{method:'POST',headers:{'Content-Type':'application/zip'},body:f}:{method:'POST'}),j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'HTTP '+r.status);return j};
+$('#updFile').onchange=()=>{const f=$('#updFile').files[0];$('#updFile').value='';if(f)updRun(q=>updSend(q,f),'zip')};
+$('#updGetBtn').onclick=async()=>{const b=$('#updGetBtn'),t=b.textContent;if(b.disabled)return;b.disabled=true;b.textContent='Downloading…';try{await updRun(q=>updSend((q?q+'&':'?')+'get=1'),'download')}finally{b.disabled=false;b.textContent=t}};
+const updRun=async(send,what)=>{
   try{const d=await send('?dry=1'),was=d.from||'an older version';
     if(!d.changed.length)return toast(`You already have this version (${d.to}). Nothing to update.`,'',{ms:7000});
     if(!await ask({title:d.older?'This download is OLDER than what you have':`Update to version ${d.to}?`,danger:d.older,ok:d.older?'Go back to '+d.to:'Update now',
-      msg:`You have ${was}. The zip is ${d.to}.\n\n${d.changed.length} program file${d.changed.length===1?'':'s'} will be replaced. Your projects are not touched, and a safety copy is saved first.\n\nThe board then closes itself. Start it again the way you always do.`}))return;
+      msg:`You have ${was}. The ${what} is ${d.to}.\n\n${d.changed.length} program file${d.changed.length===1?'':'s'} will be replaced. Your projects are not touched, and a safety copy is saved first.\n\nThe board then closes itself. Start it again the way you always do.`}))return;
     for(const t of S.tabs||[])if(t.ops&&t.ops.length)await save(t);
     const r=await send(d.older?'?older=1':'');S.updated=true;S.down=true;closeSettings();
     const b=$('#offBar');b.style.borderColor='var(--green)';b.innerHTML=`<b>Updated to version ${esc(r.to)}.</b> ${r.untouched?`Your projects were not touched (${r.projects} files checked). `:''}The board has closed itself so the new version loads cleanly. Run <b>StartWIN.bat</b> (Windows) or <b>StartLIN.sh</b> (Mac/Linux) again: this tab reloads by itself, or you can close it.`;b.hidden=false}

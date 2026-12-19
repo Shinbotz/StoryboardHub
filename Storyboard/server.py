@@ -40,6 +40,37 @@ CM_TYPES = {"aicomment", "comment", "cbox"}
 # what the project is (config.json "type"; missing = game): picks the New-category suggestions, and AIs adapt to it
 PROJECT_TYPES = ("game", "website", "video", "room", "realestate", "business", "shopping", "career", "homework", "story", "book", "other")
 MAX_UPLOAD = 200 * 2**20  # 200 MB
+MAX_UPDATE = 60 * 2**20   # the biggest update zip the board will download
+_upd = {"url": "", "raw": b"", "t": 0.0}
+
+
+def fetch_update_zip():
+    """Settings > Check for an update > Download and install: fetch the zip named by "zip" in OUR OWN version.json
+    (https only, never an address taken from a request). Runs only when the user presses that button. The bytes are kept
+    for 10 minutes so the "what would change" check and the install that follows share one download."""
+    try:
+        with open(os.path.join(ROOT, "version.json"), encoding="utf-8") as fh:
+            url = json.load(fh).get("zip")
+    except (OSError, ValueError, AttributeError):
+        url = None
+    if not isinstance(url, str) or not url.startswith("https://"):
+        raise OSError("This copy does not say where to download updates from. Download the newer zip yourself and "
+                      "use Choose the zip.")
+    if _upd["url"] == url and time.time() - _upd["t"] < 600:
+        return _upd["raw"]
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "StoryboardHub-updater"})
+        with urllib.request.urlopen(req, timeout=45) as r:
+            if not r.geturl().startswith("https://"):
+                raise OSError("the download address is not a secure one")
+            raw = r.read(MAX_UPDATE + 1)
+    except Exception as e:
+        raise OSError("The download did not work (%s). Check the internet connection, or download the newer zip "
+                      "yourself and use Choose the zip." % e)
+    if len(raw) > MAX_UPDATE:
+        raise OSError("The download is far bigger than a Storyboard Hub should be. Nothing was changed.")
+    _upd.update(url=url, raw=raw, t=time.time())
+    return raw
 # "linked" media: a card's media may be an absolute path to the original file, served only from the folders the user listed in
 # the project's config.json "linkRoots" (Settings > Linked folders). LINK_EXT adds the side files a .gltf/.obj may load.
 MAX_WALK = 200000
@@ -662,12 +693,20 @@ class Handler(SimpleHTTPRequestHandler):
                 mt[f"{name}/.refresh"] = mtime(os.path.join(pdir, ".refresh"))
             return self.send_json({"mtimes": mt, "listening": listening})
         if u.path == "/api/update":
-            # Settings > Update: the user picked a newer Storyboard Hub zip (we never download one). update.py does the
-            # work and never writes inside projects/. ?dry=1 only reports what would change.
-            n = int(self.headers.get("Content-Length") or 0)
-            if n <= 0 or n > MAX_UPLOAD:
-                return self.send_json({"error": f"the zip must be 1 byte to {MAX_UPLOAD // 2**20} MB"}, 400)
-            raw = self.rfile.read(n)
+            # Settings > Update. The zip is either one the user picked (the request body) or, with ?get=1 ("Download and
+            # install"), the one our own version.json names. update.py does the work and never writes inside projects/.
+            # ?dry=1 only reports what would change.
+            if q.get("get", [""])[0] == "1":
+                self.read_body()
+                try:
+                    raw = fetch_update_zip()
+                except OSError as e:
+                    return self.send_json({"error": str(e)}, 502)
+            else:
+                n = int(self.headers.get("Content-Length") or 0)
+                if n <= 0 or n > MAX_UPLOAD:
+                    return self.send_json({"error": f"the zip must be 1 byte to {MAX_UPLOAD // 2**20} MB"}, 400)
+                raw = self.rfile.read(n)
             try:
                 import update
             except ImportError:

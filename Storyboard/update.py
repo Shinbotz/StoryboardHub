@@ -4,7 +4,7 @@
     python update.py "<the Storyboard Hub folder you already use>" [--yes] [--allow-older] [--from <folder or zip>]
 
 Run it from the NEW (freshly unzipped) folder and point it at the OLD one. The board's own "Update" button in
-Settings uses the same code with the zip you pick.
+Settings uses the same code, with the zip you pick or the one the board downloads when you press Download and install.
 
 What it does, in order:
   1. finds both copies and reads their version numbers

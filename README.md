@@ -243,13 +243,18 @@ The version of your copy is shown at the bottom of **⚙ Settings**. Your projec
 the updater never touches them. Before it replaces anything it saves a safety copy in `Storyboard/.before-update/`
 (the last 3 are kept), and when it is done it checks that your projects are exactly as they were.
 
-Pick the way that suits you. Both run the same updater.
+Pick the way that suits you. They all run the same updater.
 
-**1. The Update button (version 0.9.1 and newer).** Download the newer zip and do not unzip it. Go to the **All
-projects** page, open **⚙ Settings**, open **⬆ Check for an update** and pick the zip. The board swaps in the new files and closes itself. Start it again
-the way you always do.
+**1. Download and install (version 0.9.3 and newer).** Go to the **All projects** page, open **⚙ Settings**, open
+**⬆ Check for an update** and press **⬇ Download and install**. The board fetches the newest version from GitHub,
+swaps in the new files and closes itself. Start it again the way you always do. The board only goes online for this
+when you press that button.
 
-**2. Let your AI do it (also works when your copy has no Update button yet).** Paste this into the AI you use with the board, and fill in where the zip is:
+**2. Pick the zip yourself (version 0.9.1 and newer).** Get the newer zip (on the GitHub page: the green **Code**
+button, then **Download ZIP**) and do not unzip it. In the same place in Settings, press **⬆ Choose the zip…** and
+pick it. The board swaps in the new files and closes itself.
+
+**3. Let your AI do it (also works when your copy has no Update button yet).** Paste this into the AI you use with the board, and fill in where the zip is:
 
 ```text
 Update my Storyboard Hub to a newer version. Follow these steps exactly, in order. If any check fails, stop and tell
