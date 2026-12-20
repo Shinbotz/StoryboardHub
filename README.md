@@ -86,7 +86,7 @@ Start card. A menu asks what kind of card you want.
 | **Prompt** | A request for your AI. |
 | **Dictation** | A prompt for thinking out loud. The AI saves your exact words as a page you can re-read. |
 | **Item** | A plain card: a title, a note, a picture, a link, pros and cons. |
-| **Picture** | A card showing a picture, video, sound or 3D model from your computer. |
+| **Picture** | A card showing a picture, video, sound, 3D model or piece of writing (`.md`, `.txt`, `.docx`) from your computer. A piece of writing shows as a page: click it to read the whole thing. |
 | **Group** | A list of named rows. Each row has its own pin, so one card can branch into many. |
 | **Link-out** | A shortcut to a card on another tab. |
 | **Checklist** | Lines you can tick off. |
@@ -226,17 +226,17 @@ Normally your AI only looks at the board when you say "check the hub". That is t
 the default.
 
 With **Listen mode** on (**⚙ Settings**, under Experimental), you say "check the hub" once. After that your AI waits.
-Type a prompt, press **➤ Send** on it, and the AI picks it up by itself. A 👂 on the AI's tab shows it is listening.
+Type a prompt, press **➤ Send** on it, and the AI picks it up by itself. A 👂 on the AI's tab shows it is listening, and a 💤 shows it is not.
 The AI leaves a prompt alone until you press Send, so you can take your time typing.
 
 **Your AI has to stay open.** Listen mode only works while your AI's window (Claude, Codex, Gemini and so on) is
 open and listening. The board cannot start your AI for you. If you closed it, nothing picks up your prompt: open it
-and say "check the hub" again. No 👂 on its tab means nobody is listening, and the board tells you so when you press
-Send.
+and say "check the hub" again. A 💤 on its tab, and the words **not listening** on the Send button, mean nobody is
+listening. A prompt you send then is not lost: it waits on the board until your AI checks.
 
 **What it costs.** Waiting is free: a small program on your computer does the waiting, not the AI. Each pick-up
 costs the same as one "check the hub". If you send nothing for a while, the AI wakes up to wait again, and each of
-those costs a little. After three in a row it stops listening, and "check the hub" starts it again. While it listens,
+those costs a little. After about 4 hours with nothing sent it stops listening, and "check the hub" starts it again. While it listens,
 your AI's chat window may be busy: press its stop key to talk to it.
 
 ## Getting a newer version

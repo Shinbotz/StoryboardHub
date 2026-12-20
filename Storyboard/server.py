@@ -77,6 +77,10 @@ MAX_WALK = 200000
 MEDIA_EXT = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".mp3", ".wav", ".ogg", ".mp4", ".webm", ".glb", ".gltf", ".fbx", ".obj", ".stl", ".ply")
 
 LINK_EXT = MEDIA_EXT + (".bin", ".mtl", ".tga", ".ktx2", ".dds", ".bmp", ".tif", ".tiff")
+# writing: a card may link a text file, and the board shows it as a readable page (GET /api/p/<p>/text). Read-only.
+TEXT_EXT = (".md", ".txt", ".docx")
+MAX_TEXT = 4 * 2**20   # bytes of text the board will read from one file
+HEAD_CHARS = 1500      # how much of it a card shows before it is opened
 
 STARTUP_GRACE = 60.0   # exit if no browser ever connects
 VISIBLE_TIMEOUT = 2.5  # seconds without a heartbeat from a visible tab
@@ -159,7 +163,7 @@ def link_roots(pdir):
 
 def linked_file(pdir, path):
     """Real path of a linked media file, or (None, code): 403 outside every linked folder / wrong type, 404 missing."""
-    if not path or not os.path.isabs(path) or not path.lower().endswith(LINK_EXT):
+    if not path or not os.path.isabs(path) or not path.lower().endswith(LINK_EXT + TEXT_EXT):
         return None, 403
     full = os.path.realpath(path)
     for root in link_roots(pdir):
@@ -172,10 +176,49 @@ def linked_file(pdir, path):
     return None, 403
 
 
+def read_text(full):
+    """The words of a text file a card links to: .md/.txt as they are, .docx as its paragraphs (headings marked "# ").
+    Never writes. Raises when the file cannot be read as text."""
+    if full.lower().endswith(".docx"):
+        import xml.etree.ElementTree as ET
+        w = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+        with zipfile.ZipFile(full) as z:
+            info = z.getinfo("word/document.xml")
+            if info.file_size > MAX_TEXT * 16:
+                raise ValueError("too big")
+            root = ET.fromstring(z.read(info))
+        out = []
+        for p in root.iter(w + "p"):
+            style = p.find(w + "pPr/" + w + "pStyle")
+            style = (style.get(w + "val") or "") if style is not None else ""
+            parts = []
+            for el in p.iter():
+                if el.tag == w + "t":
+                    parts.append(el.text or "")
+                elif el.tag == w + "tab":
+                    parts.append("\t")
+                elif el.tag in (w + "br", w + "cr"):
+                    parts.append("\n")
+            line = "".join(parts).strip()
+            if line:
+                out.append("# " + line if re.match(r"(?i)(heading|title)", style) else line)
+        return "\n\n".join(out)[:MAX_TEXT]
+    with open(full, "rb") as fh:
+        raw = fh.read(MAX_TEXT + 1)
+    cut = len(raw) > MAX_TEXT
+    raw = raw[:MAX_TEXT]
+    if raw[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return raw.decode("utf-16", "replace")
+    try:
+        return raw.decode("utf-8-sig", "ignore" if cut else "strict")
+    except UnicodeDecodeError:
+        return raw.decode("cp1252", "replace")
+
+
 def link_match(pdir, name, size):
     """A file in the linked folders with this exact name and size (the browser's file picker gives no path), or None."""
     name = os.path.normcase(os.path.basename(name or ""))
-    if not name.endswith(MEDIA_EXT):
+    if not name.endswith(MEDIA_EXT + TEXT_EXT):
         return None
     seen = 0
     for root in link_roots(pdir):
@@ -545,7 +588,7 @@ class Handler(SimpleHTTPRequestHandler):
         base, ext = os.path.splitext(os.path.basename(name.replace("\\", "/")))
         base = re.sub(r"[^A-Za-z0-9_.\-]+", "_", base).strip("._")[:60] or "file"
         ext = ext.lower()
-        if not ext.endswith(MEDIA_EXT) or ext == "":
+        if not ext.endswith(MEDIA_EXT + TEXT_EXT) or ext == "":
             self.read_body()
             return self.send_json({"error": "unsupported file type"}, 400)
         data = self.rfile.read(n)
@@ -559,6 +602,33 @@ class Handler(SimpleHTTPRequestHandler):
             with open(os.path.join(adir, fn), "wb") as f:
                 f.write(data)
         return self.send_json({"path": "assets/" + fn})
+
+    def send_text(self, pdir, path, head):
+        """A card's writing as plain text: `path` is the card's media (a linked absolute path, or assets/...)."""
+        path = (path or "").replace("\\", "/")
+        if not path.lower().endswith(TEXT_EXT):
+            return self.send_json({"error": "the board shows .md, .txt and .docx files as text"}, 400)
+        if os.path.isabs(path) or re.match(r"^[A-Za-z]:/", path):
+            full, code = linked_file(pdir, path)
+        else:
+            base = os.path.realpath(pdir)
+            full = os.path.realpath(os.path.join(base, *path.split("/")))
+            try:
+                ok = os.path.commonpath([full, base]) == base
+            except ValueError:
+                ok = False
+            full, code = (full, 200) if ok and os.path.isfile(full) else (None, 404 if ok else 403)
+        if not full:
+            return self.send_json({"error": "file not found" if code == 404 else "not inside a linked folder (Settings > Linked folders)"}, code)
+        try:
+            text = read_text(full)
+        except Exception:
+            return self.send_json({"error": "this file could not be read as text"}, 422)
+        text = text.replace("\r\n", "\n").replace("\r", "\n")
+        words = len(text.split())
+        if head:
+            return self.send_json({"text": text[:HEAD_CHARS], "words": words, "more": len(text) > HEAD_CHARS})
+        return self.send_json({"text": text, "words": words})
 
     def send_linked(self, pdir, path):
         if re.match(r"^/[A-Za-z]:/", path):  # /C:/... from the URL -> C:/...
@@ -634,6 +704,8 @@ class Handler(SimpleHTTPRequestHandler):
         pdir, rest = self.project_route(u.path)
         if pdir and rest.startswith("linked/"):  # /api/p/<p>/linked/<absolute path, one encoded segment per folder>
             return self.send_linked(pdir, unquote(rest[len("linked/"):]))
+        if pdir and rest == "text":  # a card's linked writing; ?head=1 = only the opening, for the card itself
+            return self.send_text(pdir, q.get("path", [""])[0], q.get("head", [""])[0] == "1")
         if pdir and rest == "linkmatch":
             try:
                 size = int(q.get("size", ["-1"])[0])

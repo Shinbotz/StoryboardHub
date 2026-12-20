@@ -37,3 +37,7 @@ Part of `STORYBOARD_SKILL.md`. Read this after `book.md` or `story.md`.
     that group. Add choices only when a prompt on this entry asks for them; never invent branches unasked.
   Wire every card you add from the same entry as the prompt (`"entry": "Writing"`). The user may rename, add or remove
   entries: go by the entry name on the edge, and for a name not listed here, by what the prompt says.
+- **Writing that already exists (a card whose `media` is a `.md`, `.txt` or `.docx` file):** that file is the user's
+  own work, shown by the board as a page. Open it only when a prompt needs what it says, and read only the part you
+  need. Never edit, rename, move or replace the file, and never re-typeset it as PNGs, unless a prompt asks for exactly
+  that. New pages you write are still delivered the way this file and the type file say.

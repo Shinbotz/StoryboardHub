@@ -78,7 +78,9 @@ applies, and never act on a field or card type you have not looked up.
      the project's `assets/` only files you generate (renders, GIFs, screenshots, candidates' outputs) or files outside
      every linked folder, and reference those relative to the project folder (`assets/kart_v3.png`). A path outside
      every linked folder will not display.
-   - **Show, don't convert.** The board can display images, GIFs, audio and video. For anything it can't open
+   - **Show, don't convert.** The board can display images, GIFs, audio, video and text files (`.md`, `.txt`, `.docx`:
+     shown as a readable page the user opens in full; the board reads the file itself). Writing that already exists goes
+     on the board by linking its file in `media`: never retype it, summarise it or turn it into images. For anything it can't open
      directly (engine assets such as Unreal `.uasset`, Godot scenes, Unity prefabs, `.blend` files), capture a
      short GIF/MP4 or screenshot of it in its own engine and attach that as the node's `media`. Don't spend
      tokens exporting or converting an asset just so it can be previewed. The real file stays in the project.
@@ -181,6 +183,10 @@ stand-in); a single result is an `item`.
 ```
 
 These are the fields you need on every job. Everything else is in `rules/fields.md`.
+
+**No tab file yet?** The board writes a tab's file the first time something is saved on that tab, so in a new project
+yours may not exist. Create it in the shape above with empty `nodes` and `edges`, using the `id` (as `tabId`) and
+`file` name that `config.json` gives your tab. Never create a file for a tab that is not listed in `config.json`.
 
 | field | notes |
 |---|---|

@@ -223,6 +223,14 @@ body.ws #ws{display:flex}
 #selBar[hidden]{display:none}#selBar b{color:var(--hi);margin-right:4px}#selBar button{padding:2px 9px;font-size:.92rem}
 #picker{position:absolute;z-index:20;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:8px;min-width:150px;background:var(--panel);border:1px solid var(--line2);border-radius:10px;box-shadow:0 10px 30px #000a}
 #picker[hidden]{display:none}
+.mtxt{display:flex;flex-direction:column;width:100%;padding:0;border:1px solid var(--line2);background:var(--bg2);color:var(--fg);border-radius:6px;overflow:hidden;text-align:left;cursor:pointer}
+.mtxt .pg{display:block;height:150px;overflow:hidden;padding:12px 14px 0;font:400 .82rem/1.55 Georgia,'Times New Roman',serif;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-mask-image:linear-gradient(#000 65%,transparent);mask-image:linear-gradient(#000 65%,transparent)}
+.mtxt .pg.err{color:var(--red);font-family:inherit}.mtxt .pgf{display:flex;gap:8px;align-items:baseline;padding:6px 10px;border-top:1px solid var(--line2);color:var(--fg2);font-size:.76rem}.mtxt .pgf b{color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mtxt .pgf i{margin-left:auto;white-space:nowrap;font-style:normal}
+#rd{position:fixed;top:58px;right:10px;bottom:10px;width:min(600px,46vw);z-index:40}#rd[hidden]{display:none}
+.rdbox{width:100%;height:100%;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line2);border-radius:12px;box-shadow:0 20px 60px #000a;overflow:hidden}
+.rdbar{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line2)}.rdbar b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rdbar button{white-space:nowrap}.rdbar span{color:var(--fg2);font-size:.82rem}
+.rdpage{flex:1;overflow:auto;padding:28px min(64px,6vw) 64px;font:400 1.06rem/1.75 Georgia,'Times New Roman',serif;color:var(--fg);user-select:text;-webkit-user-select:text;cursor:text}.rdpage p{margin:0 0 1em}.rdpage h4{font-size:1.3rem;line-height:1.3;margin:1.5em 0 .6em}
+.nav .ear.off{opacity:.75}.psend.nol{border-color:var(--orange);color:var(--orange)}
 .m3d{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;padding:18px 8px;border:1px dashed var(--line2);background:var(--bg2);border-radius:6px;font-size:1.7rem}
 .m3d b{font-size:.92rem;color:var(--fg);word-break:break-all}.m3d span{font-size:.85rem;color:var(--muted)}.m3d:hover{border-color:var(--cyan)}
 #v3d{position:fixed;inset:24px;z-index:68;display:flex;flex-direction:column;background:var(--bg2);border:1px solid var(--line2);border-radius:12px;box-shadow:0 20px 60px #000c;overflow:hidden}
@@ -373,7 +381,7 @@ body.ws #ws{display:flex}
     <details class="edx" data-f="url" data-x="url"><summary>Add a link</summary><label>Link (shows "Open listing ↗")<input name="url" placeholder="https://…" autocomplete="off"></label></details>
     <details class="edx" data-f="pros" data-x="pros"><summary>Add pros and cons</summary><div class="two"><label>Pros (+), one per line<textarea name="pros" rows="3" placeholder="Great reviews"></textarea></label><label>Cons (−), one per line<textarea name="cons" rows="3" placeholder="Pricey"></textarea></label></div></details>
     <label data-f="target">Link-out target<span class="tgt"><input name="target" placeholder="2B"><button type="button" id="edPick">🔍 Pick…</button></span></label>
-    <datalist id="assetList"></datalist><input type="file" id="filePick" accept="image/*,audio/*,video/*,.glb,.gltf,.fbx,.obj,.stl,.ply" hidden>
+    <datalist id="assetList"></datalist><input type="file" id="filePick" accept="image/*,audio/*,video/*,.glb,.gltf,.fbx,.obj,.stl,.ply,.md,.txt,.docx" hidden>
     <div class="mrow"><button type="button" id="edDel" class="danger">Delete</button><span class="spacer"></span><button type="button" id="edCancel">Cancel</button><button type="submit" class="pri">Save</button></div>
   </form>
 </div>
@@ -402,7 +410,7 @@ body.ws #ws{display:flex}
   </details>
  <details class="sg g-exp pj"><summary class="sgrp">⚗ Experimental <span>may not work every time</span></summary>
   <div><label class="call"><input type="checkbox" id="orchChk"> Sub-agent orchestration <em class="cost more">Can use more AI tokens</em></label><p class="snote" style="margin:2px 0 4px;color:var(--fg2)">Off by default. On: choose who writes the cards when it splits its work across sub-agents. Every helper that writes cards reads the board's rules first, which costs tokens each time.</p><div id="orchW"><p class="snote" style="margin:0 0 4px;color:var(--fg)">Who writes the cards?</p><select id="bwSel"><option value="ask">Ask me</option><option value="helper">One cheap helper writes all cards</option><option value="own">Each sub-agent writes its own cards</option></select></div><p class="snote" style="margin-top:4px;color:var(--fg2)">AI can make mistakes: not 100% guaranteed.</p></div>
-  <div><label class="call"><input type="checkbox" id="listenChk"> Listen mode <em class="cost more">Can use more AI tokens</em></label><p class="snote" style="margin:2px 0 0;color:var(--fg2)">Off by default: your AI only looks at the board when you say "check the hub". On: say "check the hub" once, and after that your AI waits for you. Type a prompt, press <b>➤ Send</b> on it, and the AI picks it up by itself. A 👂 on its tab shows it is listening.</p><p class="snote" style="margin:4px 0 0;color:var(--fg2)"><b>Your AI has to stay open.</b> Listen mode only works while your AI's window (Claude, Codex, Gemini…) is open and it is listening. If you closed it, nothing picks up your prompt: open it and say "check the hub" again. No 👂 on its tab means nobody is listening.</p><p class="snote" style="margin:4px 0 0;color:var(--fg2)"><b>What it costs:</b> waiting itself is free. Each pick-up costs the same as one "check the hub". If nothing is sent for a while, the AI wakes up to wait again, and each of those costs a little; after three in a row it stops listening. While it listens, its chat window may be busy: press its stop key to talk to it.</p></div>
+  <div><label class="call"><input type="checkbox" id="listenChk"> Listen mode <em class="cost more">Can use more AI tokens</em></label><p class="snote" style="margin:2px 0 0;color:var(--fg2)">Off by default: your AI only looks at the board when you say "check the hub". On: say "check the hub" once, and after that your AI waits for you. Type a prompt, press <b>➤ Send</b> on it, and the AI picks it up by itself. A 👂 on its tab shows it is listening, a 💤 that it is not.</p><p class="snote" style="margin:4px 0 0;color:var(--fg2)"><b>Your AI has to stay open.</b> Listen mode only works while your AI's window (Claude, Codex, Gemini…) is open and it is listening. If you closed it, nothing picks up your prompt: open it and say "check the hub" again. A 💤 on its tab, and <b>not listening</b> on the Send button, mean nobody is listening.</p><p class="snote" style="margin:4px 0 0;color:var(--fg2)"><b>What it costs:</b> waiting itself is free. Each pick-up costs the same as one "check the hub". If nothing is sent for a while, the AI wakes up to wait again, and each of those costs a little; after about 4 hours with nothing sent it stops listening. While it listens, its chat window may be busy: press its stop key to talk to it.</p></div>
   </details>
  <details class="sg g-danger pj"><summary class="sgrp">⚠ Remove</summary>
   <div><div class="slab">Remove project</div><p class="snote">Takes this project off the board. Nothing is deleted: its folder moves to <b>projects/.removed</b>, and moving it back restores it.</p><button id="projRemove" style="color:var(--red)">🗑 Remove this project…</button></div>
@@ -418,6 +426,7 @@ body.ws #ws{display:flex}
   <p class="snote pj" style="margin:0">To update Storyboard Hub itself, open ⚙ Settings from the <b>All projects</b> page.</p>
   <div class="mrow"><span class="snote" id="verNote" style="margin:0"></span><a id="tipLink" hidden target="_blank" rel="noopener">☕ Like it? Buy me a coffee ↗</a><span class="spacer"></span><button id="setClose" class="pri">Done</button></div>
 </div></div>
+<div id="rd" hidden><div class="rdbox"><div class="rdbar"><b id="rdT"></b><span id="rdN"></span><span class="spacer"></span><button id="rdEnd" title="Jump to the last lines">⤓ End</button><button id="rdX" title="Close this page (the board stays as it is)">✕ Close</button></div><div id="rdP" class="rdpage" tabindex="0"></div></div></div>
 <div id="askOvl" class="ovl" hidden><form class="dlg" id="askBox"><h3 id="askT"></h3><p class="snote" id="askM"></p><div class="seg" id="askL"></div><input id="askI" autocomplete="off">
   <div class="mrow"><span class="spacer"></span><button type="button" id="askNo">Cancel</button><button type="submit" id="askOk" class="pri">OK</button></div></form></div>
 <div id="pickOvl" class="ovl" hidden><div class="dlg"><h3 id="plT"></h3><input id="plQ" placeholder="Search…" autocomplete="off"><div class="plist" id="plL"></div>
@@ -431,7 +440,7 @@ const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isNum=v=>typeof v==='number'&&isFinite(v);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const MDL=/\.(glb|gltf|fbx|obj|stl|ply)$/i,IMG=/\.(png|jpe?g|webp|gif|svg|avif)$/i,AUD=/\.(mp3|wav|ogg|m4a|flac)$/i,VID=/\.(mp4|webm)$/i;
+const MDL=/\.(glb|gltf|fbx|obj|stl|ply)$/i,IMG=/\.(png|jpe?g|webp|gif|svg|avif)$/i,AUD=/\.(mp3|wav|ogg|m4a|flac)$/i,VID=/\.(mp4|webm)$/i,TXT=/\.(md|txt|docx)$/i;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const vp=$('#vp');
 const S={cfg:null,tabs:[],view:'home',sel:null,selEdge:null,iso:null,folder:'',search:'',cid:Math.random().toString(36).slice(2),
@@ -669,7 +678,7 @@ function ordered(){const ord=JSON.parse(localStorage.getItem(orderKey())||'[]').
 function renderNav(){
   if(S.view==='projects'||S.view==='setup'){$('#nav').innerHTML='';return}
   $('#nav').innerHTML=`<button class="nav ${S.view==='home'?'on':''}" data-v="home" title="Project home: ${esc(S.cfg.title||S.project)}">▣ <span class="lbl">${esc(S.cfg.title||S.project)}</span></button>`+ordered().map(({t,i})=>{const s=stats(t);
-    return `<button class="nav ${S.view===i?'on':''}" draggable="true" data-v="${i}" title="${esc(t.meta.id+' · '+t.meta.label+(t.meta.role?' · '+t.meta.role:''))}" style="--c:${esc(t.meta.color||'#7aa2f7')}"><span class="dot"></span><span class="num">${esc(t.meta.id)}</span><span class="lbl">${esc(t.meta.label)}</span>${S.listening&&S.listening.has(t.project+'/'+t.meta.file)?`<span class="ear" title="${esc(t.meta.label)} is listening: press ➤ Send on a prompt and it picks it up by itself">👂</span>`:''}${s.fresh?`<span class="bub c" title="${s.fresh} completed: the AI finished, not looked at yet">${s.fresh}</span>`:''}</button>`}).join('')}
+    return `<button class="nav ${S.view===i?'on':''}" draggable="true" data-v="${i}" title="${esc(t.meta.id+' · '+t.meta.label+(t.meta.role?' · '+t.meta.role:''))}" style="--c:${esc(t.meta.color||'#7aa2f7')}"><span class="dot"></span><span class="num">${esc(t.meta.id)}</span><span class="lbl">${esc(t.meta.label)}</span>${lsOn(t)?`<span class="ear" title="${esc(t.meta.label)} is listening: press ➤ Send on a prompt and it picks it up by itself">👂</span>`:S.cfg&&S.cfg.listen&&t.project===S.project&&isAiTab(t.meta)?`<span class="ear off" title="${esc(t.meta.label)} is NOT listening. Say &quot;check the hub&quot; in its chat to start it. Until then a prompt you Send just waits.">💤</span>`:''}${s.fresh?`<span class="bub c" title="${s.fresh} completed: the AI finished, not looked at yet">${s.fresh}</span>`:''}</button>`}).join('')}
 function renderHome(){
   $('#home').innerHTML=`<div class="hero"><h1>${esc(S.cfg.title||S.project)}<button class="prn" id="projRename" title="Rename this project">✎</button></h1><p>Pick a workspace. Edits save straight to each tab's JSON file; press Reload JSON after an AI edits a file.</p></div><div class="grid">`+
   ordered().map(({t,i})=>{const s=stats(t);return `<button class="wcard" draggable="true" data-i="${i}" style="--c:${esc(t.meta.color||'#7aa2f7')}"><div class="wtop"><span class="wnum">${esc(t.meta.id)}</span><div><div class="wl">${esc(t.meta.label)}</div><div class="wr">${esc(t.meta.role||'')}</div></div></div>
@@ -720,8 +729,27 @@ function mediaHtml(m){const s=esc(mediaSrc(m));if(IMG.test(m))return `<div class
   if(AUD.test(m))return `<div class="media"><audio controls preload="metadata" src="${s}"></audio></div>`;
   if(VID.test(m))return `<div class="media"><video src="${s}" autoplay loop muted playsinline></video></div>`;
   if(MDL.test(m))return `<div class="media"><button class="m3d" data-a="view3d" data-src="${s}" title="Open the 3D viewer">🧊 <b>${esc(m.split('/').pop())}</b><span>Click to view in 3D</span></button></div>`;
+  if(TXT.test(m)){txtHead(m);return `<div class="media"><button class="mtxt" data-a="viewtext" data-m="${esc(m)}" title="Open it as a page next to the board">${txtIn(m)}</button></div>`}
   return `<div class="media"><div class="miss">${s}</div></div>`}
+/* Writing on a card: a linked .md/.txt/.docx shows as a page. The board reads the file itself (no AI involved): the card holds the
+   opening, the reader (click) the whole text. Openings are kept for 30 s, then quietly fetched again the next time the card is drawn. */
+const txtPlain=t=>t.replace(/^#{1,6} /gm,'').replace(/\*\*([^*\n]+)\*\*/g,'$1').replace(/(^|[\s(])\*([^*\s][^*\n]*)\*/g,'$1$2'),txtC=new Map(),txtName=m=>String(m).replace(/\\/g,'/').split('/').pop();
+function txtIn(m){const c=txtC.get(S.project+'|'+m)||{},w=c.words;
+  return `<span class="pg${c.err?' err':''}">${c.err?'This file cannot be shown: '+esc(c.err):c.text!=null?esc(txtPlain(c.text))+(c.more?'…':'')||'(this file is empty)':'Loading…'}</span><span class="pgf">📄 <b>${esc(txtName(m))}</b><i>${isNum(w)?w.toLocaleString()+(w===1?' word':' words')+' · ':''}Click to read</i></span>`}
+function txtHead(m){const P=S.project,k=P+'|'+m,c=txtC.get(k);if(c&&Date.now()-c.at<30000)return;txtC.set(k,{...(c||{}),at:Date.now()});
+  fetch(api(P)+'/text?head=1&path='+encodeURIComponent(m),{cache:'no-store'}).then(async r=>{const j=await r.json().catch(()=>({}));return r.ok?j:{err:j.error||'HTTP '+r.status}}).catch(()=>({err:'the board could not be reached'}))
+    .then(j=>{const o=txtC.get(k)||{};txtC.set(k,{...j,at:Date.now()});if(o.text===j.text&&o.err===j.err&&o.words===j.words)return;document.querySelectorAll('.mtxt').forEach(b=>{if(b.dataset.m===m)b.innerHTML=txtIn(m)})})}
+const mdLite=t=>esc(t).replace(/^(#{1,6} .*)$/gm,'\n\n$1\n\n').split(/\n{2,}/).map(p=>p.trim()?p:'').filter(Boolean).map(p=>{const hd=/^#{1,6} /.test(p),x=p.replace(/^#{1,6} /,'').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/(^|[\s(])\*([^*\s][^*\n]*)\*/g,'$1<i>$2</i>').replace(/\n/g,'<br>');return hd?`<h4>${x}</h4>`:`<p>${x}</p>`}).join('');
+async function readText(m,title){const pg=$('#rdP');$('#rdT').textContent='📄 '+title;$('#rdN').textContent=txtName(m);pg.textContent='Loading…';$('#rd').hidden=false;
+  try{const r=await fetch(api(S.project)+'/text?path='+encodeURIComponent(m),{cache:'no-store'}),j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'HTTP '+r.status);
+    pg.innerHTML=mdLite(j.text)||'<p>(this file is empty)</p>';pg.scrollTop=0;$('#rdN').textContent=`${j.words.toLocaleString()} ${j.words===1?'word':'words'} · ${txtName(m)}`}
+  catch(e){pg.textContent='This file cannot be shown: '+e.message}}
+const closeRd=()=>{$('#rd').hidden=true;$('#rdP').textContent=''};
 const isQ=n=>Array.isArray(n.options)&&n.options.length>0;
+/* listen mode: is this tab's AI waiting right now? The tab shows 👂 or 💤, and Send says so before it is pressed */
+const lsOn=t=>!!(t&&S.listening&&S.listening.has(t.project+'/'+t.meta.file)),sendLbl=t=>lsOn(t)?'➤ Send':'➤ Send · not listening',
+  SENDT='Listen mode: tell your AI this prompt is ready. Until you press it, the AI leaves the prompt alone, so you can take your time typing. &quot;not listening&quot; means your AI is not waiting right now: say &quot;check the hub&quot; in its chat and it picks this up.';
+function syncSend(){const t=cur();document.querySelectorAll('#nodes .psend').forEach(b=>{b.classList.toggle('nol',!lsOn(t));if(!b.disabled)b.textContent=sendLbl(t)})}
 /* Compare card: the items / options wired INTO it, side by side (nothing is stored: it is drawn from those cards) */
 /* amounts: a card's `cost` is a plain number; a Total card adds up the cards wired INTO it and shows its own `unit` ($, €…) in front */
 function parseAmt(s){s=String(s).trim();const m=s.match(/-?[\d.,\s]*\d/);if(!m)return null;let x=m[0].replace(/\s/g,'');const lc=x.lastIndexOf(','),ld=x.lastIndexOf('.');
@@ -768,7 +796,7 @@ function cardEl(t,n){
     if(n.due&&ty!=='prompt')h+=`<button class="due" data-a="due" title="Due date: click to change or clear it">📅 ${esc(n.due)}</button>`;
     if(isNum(n.cost)&&n.kind!=='total')h+=`<button class="due" data-a="cost" data-to="${esc(n.id)}" title="Amount (a Total card adds these up): click to change it">🧮 ${esc(fmtAmt(n.cost))}</button>`;
     if(n.media)h+=mediaHtml(n.media);
-    if(ty==='prompt')h+=`<textarea class="ptext" placeholder="${n.dictation?'Say it or type it: your exact words become a PNG page you can re-read':esc((KINDS[n.kind]||{}).ph||'Type a critique or instruction…')}">${esc(n.body||'')}</textarea><div class="prow"><span class="chip ${esc(st)}" title="${CHIPT}">${esc(st)}</span><span class="spacer"></span>${st==='completed'&&t&&!t.data.edges.some(e=>e.from===n.id&&['candidate','message'].includes(typ(find(t.data,e.to)||{})))?'<button class="ok pdone" data-a="pdone" title="The AI made the cards itself (nothing to accept): clear this prompt; its cards take its place in the chain">✓ Got it</button>':''}${S.cfg&&S.cfg.listen&&(st==='unread'||st==='pending')?`<button class="ok psend" data-a="psend"${st==='unread'?'':' hidden'}${n.sent?' disabled':''} title="Listen mode: tell your AI this prompt is ready. Until you press it, the AI leaves the prompt alone, so you can take your time typing.">${n.sent?'✓ Sent':'➤ Send'}</button>`:''}${SR?'<button class="mic" data-a="mic" title="Dictate (Web Speech)">🎤</button>':''}</div>`;
+    if(ty==='prompt')h+=`<textarea class="ptext" placeholder="${n.dictation?'Say it or type it: your exact words become a PNG page you can re-read':esc((KINDS[n.kind]||{}).ph||'Type a critique or instruction…')}">${esc(n.body||'')}</textarea><div class="prow"><span class="chip ${esc(st)}" title="${CHIPT}">${esc(st)}</span><span class="spacer"></span>${st==='completed'&&t&&!t.data.edges.some(e=>e.from===n.id&&['candidate','message'].includes(typ(find(t.data,e.to)||{})))?'<button class="ok pdone" data-a="pdone" title="The AI made the cards itself (nothing to accept): clear this prompt; its cards take its place in the chain">✓ Got it</button>':''}${S.cfg&&S.cfg.listen&&(st==='unread'||st==='pending')?`<button class="ok psend${lsOn(t)?'':' nol'}" data-a="psend"${st==='unread'?'':' hidden'}${n.sent?' disabled':''} title="${SENDT}">${n.sent?'✓ Sent':sendLbl(t)}</button>`:''}${SR?'<button class="mic" data-a="mic" title="Dictate (Web Speech)">🎤</button>':''}</div>`;
     else if(n.body&&/^You said:/.test(n.body))h+=`<details class="said" data-said="${esc(n.id)}"${saidOpen.has(n.id)?' open':''}><summary title="Your own words for this page, as dictated">🎙 You said</summary><div class="body">${esc(n.body.replace(/^You said:\s*/,''))}</div></details>`;
     else if(n.body)h+=`<div class="body">${esc(n.body)}</div>`;
     if(ty==='item'||ty==='candidate')h+=extrasHtml(n);
@@ -1276,7 +1304,7 @@ $('#nodes').addEventListener('click',e=>{const b=e.target.closest('button[data-a
     case 'gdel':return gdel(t,n,b.dataset.entry);
     case 'goto':{const to=b.dataset.to;if(!elOf(to))return;select(to);return centerOn(to)}
     case 'no':mutate(t,{t:'set',id,v:{status:n.status==='rejected'?'active':'rejected'}});return renderAll();
-    case 'view3d':return view3d(b.dataset.src,n.title||id);case 'mic':return dictate(b.closest('.card').querySelector('textarea'),b)}});
+    case 'view3d':return view3d(b.dataset.src,n.title||id);case 'viewtext':return readText(b.dataset.m,n.title||id);case 'mic':return dictate(b.closest('.card').querySelector('textarea'),b)}});
 /* tick-list: ticking a line or adding one (Enter) saves straight away */
 $('#nodes').addEventListener('change',e=>{const c=e.target;if(c.dataset.chk==null)return;const t=cur(),n=find(t.data,c.closest('.card').dataset.id);if(!n||!Array.isArray(n.checks))return;
   mutate(t,{t:'set',id:n.id,v:{checks:n.checks.map((x,i)=>i===+c.dataset.chk?{...x,done:c.checked}:x)}});renderCanvas()});
@@ -1286,7 +1314,7 @@ $('#nodes').addEventListener('input',e=>{if(e.target.classList.contains('ctext')
   if(!e.target.classList.contains('ptext'))return;const t=cur(),pid=e.target.closest('.card').dataset.id,pn=find(t.data,pid);
   /* typing: empty → pending, any text → unread (also when the AI had already read, worked on or completed it) */
   const v={body:e.target.value},was=pn&&statusOf(pn),st=e.target.value.trim()?'unread':'pending';
-  {const sb=e.target.closest('.card').querySelector('.psend');if(sb){sb.hidden=st!=='unread';sb.disabled=false;sb.textContent='➤ Send'}if(pn&&pn.sent)v.sent=null}/* editing a sent prompt takes it back until Send is pressed again */
+  {const sb=e.target.closest('.card').querySelector('.psend');if(sb){sb.hidden=st!=='unread';sb.disabled=false;sb.textContent=sendLbl(cur())}if(pn&&pn.sent)v.sent=null}/* editing a sent prompt takes it back until Send is pressed again */
   if(pn&&(st!==was||!pn.status)){v.status=st;const ch=e.target.closest('.card').querySelector('.chip');if(ch){ch.className='chip '+st;ch.textContent=st}}
   mutate(t,{t:'set',id:pid,v});clearTimeout(S.treeT);S.treeT=setTimeout(()=>{renderTree();renderNav();renderHint()},400)});
 $('#nodes').addEventListener('focusout',e=>{if(e.target.classList.contains('ptext'))renderTree()});
@@ -1685,7 +1713,7 @@ $('#ptSel').onchange=async e=>{const v=e.target.value,P=S.project,was=ptCur().v;
 /* ad-lib (Book / Story projects, config.json "adlib": true): may the AI expand the user's words, or write them verbatim */
 $('#listenChk').onchange=async e=>{const on=e.target.checked,P=S.project;if(!P)return;
   try{const r=await fetch(api(P)+'/settings',{method:'POST',headers:JSONH,body:JSON.stringify({listen:on})}),j=await r.json();if(!r.ok)throw new Error(j.error||'HTTP '+r.status);
-    if(S.project===P){S.cfg.listen=on||undefined;if(cur())renderCanvas()}toast(on?'Listen mode on. Say "check the hub" once to your AI; after that, press ➤ Send on a prompt and it picks it up by itself.':'Listen mode off: your AI only looks when you say "check the hub".','',{ms:8000})}
+    if(S.project===P){S.cfg.listen=on||undefined;renderNav();if(cur())renderCanvas()}toast(on?'Listen mode on. Say "check the hub" once to your AI; after that, press ➤ Send on a prompt and it picks it up by itself.':'Listen mode off: your AI only looks when you say "check the hub".','',{ms:8000})}
   catch(err){e.target.checked=!on;toast('Could not save: '+err.message,'err')}};
 $('#adlibChk').onchange=async e=>{const on=e.target.checked,P=S.project;if(!P)return;
   try{const r=await fetch(api(P)+'/settings',{method:'POST',headers:JSONH,body:JSON.stringify({adlib:on})}),j=await r.json();if(!r.ok)throw new Error(j.error||'HTTP '+r.status);
@@ -1760,7 +1788,7 @@ function onBeat(j){const ok=!!j;$('#srv').classList.toggle('ok',ok);$('#srv span
   /* three missed beats = the server is gone (PC slept, window closed): say what to do; when it is back, save at once */
   if(!ok){if(S.updated)S.updGone=true;S.miss=(S.miss||0)+1;if(S.miss>=3&&!S.down){S.down=true;$('#offBar').hidden=false}return}
   S.miss=0;if(S.updated){if(S.updGone)location.reload();return}/* after an update: wait until the old server has really gone and a new one answers */if(S.down){S.down=false;$('#offBar').hidden=true;const un=S.tabs.filter(t=>t.ops.length&&!t.err);un.forEach(t=>{clearTimeout(t.timer);save(t)});toast(un.length?'Reconnected: saving your changes now':'Reconnected')}
-  {const k=(j.listening||[]).join('|');if(k!==S.lsKey){S.lsKey=k;S.listening=new Set(j.listening||[]);if(S.cfg)renderNav()}}
+  {const k=(j.listening||[]).join('|');if(k!==S.lsKey){S.lsKey=k;S.listening=new Set(j.listening||[]);if(S.cfg){renderNav();syncSend()}}}
   let stale=false;for(const t of S.tabs){const m=j.mtimes[t.project+'/'+t.meta.file];if(m&&t.mtime&&m!==t.mtime&&!t.saving&&!t.ops.length)t.stale=(t.stale||0)+1;else t.stale=0;if(t.stale>1)stale=true}
   /* the AI writes <project>/.refresh when it's done: reload once, unless the user is mid-edit */
   const rm=S.project&&j.mtimes[S.project+'/.refresh'];
@@ -2013,8 +2041,8 @@ Do this once: add the section below to your own instructions file, ${f} in the r
 - Comments are for people: I may write "aicomment" cards (see the skill), but never open *.comments.json files and never read, quote or act on any comment.
 - Plans, questions and follow-ups go in this chat, never on the board.
 - Trigger: when I say "check the hub", read the skill file and act on my tab's unread prompts.`}
-function backfillPrompt(srv,P,m,type){const p=pPaths(srv,P,m),pt=ptOf(type),game=pt.v==='game',names=pt.sug.map(x=>x[1]);
-  const things=game?'each character, enemy, boss, vehicle, machine, prop, map, level, scene and screen':names.length?`whatever a ${pt.n} project is made of, for example everything that belongs under ${names.slice(0,4).join(', ')}`:'each separate part of the project';
+function backfillPrompt(srv,P,m,type){const p=pPaths(srv,P,m),pt=ptOf(type),game=pt.v==='game',wr=['book','story','homework'].includes(pt.v),names=pt.sug.map(x=>x[1]);
+  const things=wr?'each chapter, scene, draft, essay or other piece of writing, and each character, place, plot line or set of notes that has its own file':game?'each character, enemy, boss, vehicle, machine, prop, map, level, scene and screen':names.length?`whatever a ${pt.n} project is made of, for example everything that belongs under ${names.slice(0,4).join(', ')}`:'each separate part of the project';
   const fold=game?'e.g. Maps, Models, Scenes':names.length?`e.g. ${names.slice(0,3).join(', ')}`:'one per big part of the project';
   return `First-time backfill for my Storyboard Hub: put the project I already have on the board, so a person can see at a glance what is in it.
 This is a ${pt.n} project ("type": "${pt.v}" in config.json).
@@ -2022,9 +2050,9 @@ This is a ${pt.n} project ("type": "${pt.v}" in config.json).
 Read ${p.skill} first. Your tab file is ${p.tab}.
 1. Before you scan anything, ask me which folders to look in, and wait for my answer. Only look there. This is a read-only pass over my files: never move, rename, overwrite or delete anything outside the board's own files.
 2. Cover what is there. Make one card for every thing a person working on this project would call by a name: ${things}. Do not stop at a sample or a "top few": if those folders hold 40 such things, your outline has 40 cards.
-3. One card per whole thing, not per file. The files that make up a thing (its textures, animations, versions, source files, exports, separate parts) all belong to that thing's one card${game?', e.g. an arcade box is one "Arcade box" card, never its parts':''}. An asset library or pack I did not make myself gets one card, unless I ask for more.
+${wr?`3. One card per piece, not per file. If a piece has several drafts or exports, its one card links the newest and its line says older versions exist. Keep my own chapter and piece names as the titles, in reading order; put a number in front only where the names alone would not sort in that order.`:`3. One card per whole thing, not per file. The files that make up a thing (its textures, animations, versions, source files, exports, separate parts) all belong to that thing's one card${game?', e.g. an arcade box is one "Arcade box" card, never its parts':''}. An asset library or pack I did not make myself gets one card, unless I ask for more.`}
 4. Sort the cards into folders (the card's "path") that follow how the project is organised, ${fold}. Use a sub-folder ("${pt.ph||'Models/Characters'}") where one folder would hold more than about 12 cards.
-5. Each card: a short title, one plain line saying what it is, and ONE preview picture or model where one exists. Link it, never copy it: put the file's absolute path (forward slashes) in "media". The folders you scan must be listed in "linkRoots" in config.json (⚙ Settings › Linked folders); if one is not, ask me to add it before you write cards. Only a screenshot you take (for ${game?'engine-only files':'files the board cannot show'}) goes into ${p.assets}. Never put code, file lists, scripts or technical notes on cards.
+${wr?`5. Each card: a short title and one plain line saying what it is. A card for a piece of writing must open the writing itself: put that text file's absolute path (forward slashes) in "media". The board shows .md, .txt and .docx files as a readable page and reads the file by itself, so never retype, summarise, convert or copy my writing, and never make PNG pages of it. You do not need to read a file to the end to make its card: its name and opening lines are enough. A piece in another format (.pdf, .rtf, .odt, .pages, .scriv…) gets a card with no "media" and the file's path in its one line; list those in the outline so I can convert them if I want. A picture that already exists (a cover, a map, a character sketch) is linked the same way. The folders you scan must be listed in "linkRoots" in config.json (⚙ Settings › Linked folders); if one is not, ask me to add it before you write cards. Never put code, file lists or technical notes on cards.`:`5. Each card: a short title, one plain line saying what it is, and ONE preview picture or model where one exists. Link it, never copy it: put the file's absolute path (forward slashes) in "media". The folders you scan must be listed in "linkRoots" in config.json (⚙ Settings › Linked folders); if one is not, ask me to add it before you write cards. Only a screenshot you take (for ${game?'engine-only files':'files the board cannot show'}) goes into ${p.assets}. Never put code, file lists, scripts or technical notes on cards.`}
 6. Make them items (status "active"), never candidates. Omit x/y: the board places them.
 7. Show me the outline in this chat first (folder → card titles, one line each, and the total number of cards) and wait for my approval before writing anything. If it comes to more than 60 cards, say so and also offer a shorter version; I choose.
 8. After I approve, write the cards into ${p.tab}, then write the current time into ${p.refresh}.`}
@@ -2081,6 +2109,9 @@ async function view3d(src,title){const box=$('#v3d'),msg=$('#v3msg');box.hidden=
   try{if(!V3)V3=await initV3();await V3.load(src);msg.textContent=''}catch(e){console.error(e);const m=String(e.message||e);
     msg.textContent=/\b404\b/.test(m)?'File not found: it may have moved or been renamed.':/\b403\b/.test(m)?'This file is not inside a linked folder (⚙ Settings › Linked folders).':'Could not open this model: '+m}}
 function close3d(){$('#v3d').hidden=true;V3&&V3.clear()}
+$('#rdX').onclick=closeRd;$('#rdEnd').onclick=()=>{const p=$('#rdP');p.scrollTop=p.scrollHeight};
+/* the reader is a side panel, not a pop-up: the board next to it stays usable, so a prompt can be typed while reading. Keys pressed inside the page stay in it */
+addEventListener('keydown',e=>{if($('#rd').hidden||!(e.target instanceof Element)||!e.target.closest('#rd'))return;e.stopImmediatePropagation();if(e.key==='Escape')closeRd()},true);
 $('#v3x').onclick=close3d;addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#v3d').hidden){e.stopImmediatePropagation();close3d()}},true);
 async function initV3(){
   const T=await import('three'),{OrbitControls}=await import('three/addons/controls/OrbitControls.js');
