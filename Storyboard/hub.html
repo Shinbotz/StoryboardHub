@@ -226,7 +226,8 @@ body.ws #ws{display:flex}
 .mtxt{display:flex;flex-direction:column;width:100%;padding:0;border:1px solid var(--line2);background:var(--bg2);color:var(--fg);border-radius:6px;overflow:hidden;text-align:left;cursor:pointer}
 .mtxt .pg{display:block;height:150px;overflow:hidden;padding:12px 14px 0;font:400 .82rem/1.55 Georgia,'Times New Roman',serif;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-mask-image:linear-gradient(#000 65%,transparent);mask-image:linear-gradient(#000 65%,transparent)}
 .mtxt .pg.err{color:var(--red);font-family:inherit}.mtxt .pgf{display:flex;gap:8px;align-items:baseline;padding:6px 10px;border-top:1px solid var(--line2);color:var(--fg2);font-size:.76rem}.mtxt .pgf b{color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mtxt .pgf i{margin-left:auto;white-space:nowrap;font-style:normal}
-#rd{position:absolute;top:10px;right:10px;bottom:10px;width:min(600px,46%);z-index:9}#rd[hidden]{display:none}#rd:not([hidden])~#hints{max-width:min(430px,calc(100% - min(600px,46%) - 34px))}
+#rd{position:absolute;top:10px;right:10px;bottom:10px;width:var(--rdw,min(600px,46%));min-width:260px;max-width:calc(100% - 150px);z-index:9}#rd[hidden]{display:none}#rd:not([hidden])~#hints{max-width:max(200px,min(430px,calc(100% - var(--rdw,min(600px,46%)) - 34px)))}
+#rdGrip{position:absolute;left:-4px;top:0;bottom:0;width:9px;cursor:ew-resize;z-index:2;border-radius:6px}#rdGrip:hover,#rdGrip.on{background:color-mix(in srgb,var(--blue) 45%,transparent)}
 .rdbox{width:100%;height:100%;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line2);border-radius:12px;box-shadow:0 20px 60px #000a;overflow:hidden}
 .rdbar{display:flex;gap:6px;align-items:flex-start;padding:8px 10px;border-bottom:1px solid var(--line2)}.rdbar button{white-space:nowrap}
 #rdTabs{display:flex;flex-wrap:wrap;gap:4px;min-width:0;flex:1;max-height:96px;overflow-y:auto}.rdt{display:flex;gap:6px;align-items:center;max-width:190px;padding:4px 8px;font-size:.84rem;color:var(--fg2)}.rdt b{overflow:hidden;text-overflow:ellipsis;font-weight:500}.rdt.on{border-color:var(--blue);color:var(--fg)}.rdt.on b{font-weight:700}.rdt i{font-style:normal;opacity:.55;padding:0 2px}.rdt i:hover{opacity:1;color:var(--red)}
@@ -366,7 +367,7 @@ body.ws #ws{display:flex}
     <div id="vpEmpty" hidden><div><p id="vpMsg"></p><button id="vpAdd" title="Add a folder or a card">+</button><div id="vpMenu" hidden><button data-q="cat">📁 New folder</button><button data-q="node">▣ New card</button></div></div></div>
     <div id="picker" hidden><div class="pk">Add card</div><button data-type="prompt">💬 Prompt</button><button data-type="picture">🖼 Picture</button><button data-type="item">▣ Item</button><button data-type="group">▤ Group</button><button data-type="dictation" title="A prompt that keeps your exact words: the AI turns what you say into a PNG page you can re-read">🎙 Dictation</button><button data-type="writer" title="A writing card with three rows: Writing (the words), Imagery (pictures) and Choices (paths the reader can pick, for branching stories). Pull a pin off a row to prompt that part">✍ Writer</button><button data-type="portal">↗ Link-out</button></div>
     <div id="selBox" hidden></div><div id="rowGhost" hidden></div><div id="selBar" hidden><b id="selN"></b><button id="selBoxBtn" title="Wrap the selected cards in a comment box (C)">▭<span class="lng"> Comment box</span></button><button id="selMove" title="Move the selected cards to another tab">⇄<span class="lng"> Move to another tab</span></button><button id="selDel" class="danger" title="Delete the selected cards">🗑</button><button id="selClr" title="Clear the selection (Esc)">✕</button></div>
-    <div id="holdTip" hidden>✋ Holding the board · click or Esc to drop</div><div id="rd" hidden><div class="rdbox"><div class="rdbar"><div id="rdTabs"></div><button id="rdEnd" title="Jump to the last lines">⤓ End</button><button id="rdX" title="Hide this panel. Your pages and Reference cards stay: 📑 Pages at the bottom of the board brings it back">✕</button></div><div id="rdN"></div><div id="rdP" class="rdpage" tabindex="0"></div></div></div>
+    <div id="holdTip" hidden>✋ Holding the board · click or Esc to drop</div><div id="rd" hidden><i id="rdGrip" title="Drag to make this panel wider or narrower. Double-click to put it back"></i><div class="rdbox"><div class="rdbar"><div id="rdTabs"></div><button id="rdEnd" title="Jump to the last lines">⤓ End</button><button id="rdX" title="Hide this panel. Your pages and Reference cards stay: 📑 Pages at the bottom of the board brings it back">✕</button></div><div id="rdN"></div><div id="rdP" class="rdpage" tabindex="0"></div></div></div>
 <div id="hints" hidden><div id="hintT"></div><div class="hrow" id="hintRow"><button id="hintPrev" title="The tip before">‹</button><span id="hintN"></span><button id="hintNext" title="Another tip">›</button><span class="spacer"></span><span class="hk">🖱 Mouse and keys: ⚙ Settings › Controls</span></div><div class="hrow" id="demoRow" hidden><em class="cost free">Demo · no AI, no tokens</em><span id="demoN"></span><span class="spacer"></span><button id="demoBack" title="Go back to the first step">↺ Start over</button><button id="demoEnd" title="Stop the demo and take the demo project off your board">End demo</button><button id="demoGo" class="pri"></button></div></div>
   </div>
 </section>
@@ -753,7 +754,7 @@ function rdDraw(){const box=$('#rd'),btn=$('#rdBtn');if(RD.proj!==S.project){RD.
   const tabs=rdTabs();btn.hidden=!tabs.length;if(tabs.length)btn.textContent=`📑 Pages (${tabs.length})`;btn.classList.toggle('on',!!tabs.length&&!RD.hide);
   box.hidden=!tabs.length||RD.hide;if(box.hidden){RD.html=RD.strip='';return}
   const c=tabs.find(x=>x.k===RD.cur)||tabs[0];RD.cur=c.k;
-  const strip=tabs.map(x=>`<button class="rdt${x.k===c.k?' on':''}" data-k="${esc(x.k)}" title="${esc(x.title)}${x.pin?' · Reference card: it stays here, and your AI follows it for every prompt on this tab':''}">${x.pin?'📌':'📄'}<b>${esc(x.title)}</b>${x.pin?'':`<i data-x="${esc(x.k)}" title="Close this page">✕</i>`}</button>`).join('');
+  const strip=tabs.map(x=>`<button class="rdt${x.k===c.k?' on':''}" data-k="${esc(x.k)}" title="${esc(x.title)}${x.pin?' · Reference card: it stays here, and your AI follows it for every prompt on this tab':''}">${x.pin?'📌':'📄'}<b>${esc(x.title)}</b>${x.pin?`<i data-unpin="${esc(x.id)}" title="Unpin: stop using this as a Reference card. The card itself stays on the board">✕</i>`:`<i data-x="${esc(x.k)}" title="Close this page">✕</i>`}</button>`).join('');
   if(strip!==RD.strip){RD.strip=strip;$('#rdTabs').innerHTML=strip;$('#rdTabs .on')?.scrollIntoView({block:'nearest',inline:'nearest'})}
   rdShow(c)}
 function rdPut(html,note){const pg=$('#rdP');$('#rdN').textContent=note;if(html===RD.html)return;const same=pg.dataset.k===RD.cur,top=pg.scrollTop;RD.html=html;pg.innerHTML=html;pg.dataset.k=RD.cur;pg.scrollTop=same?top:0}
@@ -1478,8 +1479,9 @@ function hintList(){const t=cur();if(!t)return[];const L=[],pt=ptCur().v,shown=[
   const hasTxt=shown.some(n=>TXT.test(n.media||'')),tabs=rdTabs();
   if(hasTxt)L.push('Click the page on a card to read it <b>beside the board</b>. You can keep typing while it is open.');
   if(tabs.length>1&&!RD.hide)L.push('Each open page has a <b>tab</b> at the top of the panel. Click a tab to switch, <b>✕</b> to close it.');
+  if(tabs.length&&!RD.hide)L.push('Want more room to read? <b>Drag the left edge</b> of the page panel.');
   if(tabs.length&&RD.hide)L.push('<b>📑 Pages</b> at the bottom brings your pages back.');
-  if(shown.some(n=>typ(n)==='item'))L.push(t.data.nodes.some(n=>n.ref)?`A <b>📌</b> card stays beside the board, and ${esc(who)} follows it for every prompt. Press 📌 again to turn it off.`:`Have a list ${esc(who)} should always follow (names, rules, a style)? Hover over that card and press <b>📌</b>.`);
+  if(shown.some(n=>typ(n)==='item'))L.push(t.data.nodes.some(n=>n.ref)?`A <b>📌</b> card stays beside the board, and ${esc(who)} follows it for every prompt. To unpin it, press <b>✕</b> on its tab in the panel.`:`Have a list ${esc(who)} should always follow (names, rules, a style)? Hover over that card and press <b>📌</b>.`);
   return L}
 function renderHint(){const h=$('#hints');let d=demoOn();const t=cur();
   if(d&&t){demoTick(d,t);d=demoOn()}
@@ -2142,8 +2144,17 @@ async function view3d(src,title){const box=$('#v3d'),msg=$('#v3msg');box.hidden=
 function close3d(){$('#v3d').hidden=true;V3&&V3.clear()}
 /* the panel sits inside the board area (so it never covers the sidebar, wherever that is docked): keep its own clicks and scrolling from reaching the board under it */
 ['wheel','pointerdown','mousedown','dblclick','click','contextmenu','auxclick','dragstart'].forEach(ev=>$('#rd').addEventListener(ev,e=>e.stopPropagation()));
+/* the panel's width: drag its left edge. Kept on this computer (sbh.rdw); double-click the edge for the default */
+{const g=$('#rdGrip'),vp=$('#vp'),set=w=>{if(w)vp.style.setProperty('--rdw',w+'px');else vp.style.removeProperty('--rdw')};let w0=+localStorage.getItem('sbh.rdw');if(w0>=260)set(w0);
+  g.addEventListener('pointerdown',e=>{e.preventDefault();g.setPointerCapture(e.pointerId);g.classList.add('on');
+    const mv=m=>{const r=vp.getBoundingClientRect();w0=Math.round(Math.max(260,Math.min(r.width-150,r.right-10-m.clientX)));set(w0)},
+      up=()=>{g.classList.remove('on');g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',up);g.removeEventListener('pointercancel',up);if(w0>=260)localStorage.setItem('sbh.rdw',w0)};
+    g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up)});
+  g.addEventListener('dblclick',()=>{w0=0;set(0);localStorage.removeItem('sbh.rdw')})}
 $('#rdX').onclick=closeRd;$('#rdEnd').onclick=()=>{const p=$('#rdP');p.scrollTop=p.scrollHeight};$('#rdBtn').onclick=()=>{RD.hide=!RD.hide;rdDraw()};
-$('#rdTabs').addEventListener('click',e=>{const x=e.target.closest('[data-x]'),b=e.target.closest('.rdt');if(x){RD.open=RD.open.filter(o=>o.k!==x.dataset.x);return rdDraw()}if(b){RD.cur=b.dataset.k;rdDraw()}});
+$('#rdTabs').addEventListener('click',e=>{const x=e.target.closest('[data-x]'),u=e.target.closest('[data-unpin]'),b=e.target.closest('.rdt');
+  if(u){const t=cur(),n=t&&find(t.data,u.dataset.unpin);if(!n)return;mutate(t,{t:'set',id:n.id,v:{ref:null}});clearTimeout(t.timer);save(t);toast(`${n.title||n.id} is no longer a Reference card. The card is still on the board.`,'',{ms:6000});return renderCanvas()}
+  if(x){RD.open=RD.open.filter(o=>o.k!==x.dataset.x);return rdDraw()}if(b){RD.cur=b.dataset.k;rdDraw()}});
 /* the reader is a side panel, not a pop-up: the board next to it stays usable, so a prompt can be typed while reading. Keys pressed inside the page stay in it */
 addEventListener('keydown',e=>{if($('#rd').hidden||!(e.target instanceof Element)||!e.target.closest('#rd'))return;e.stopImmediatePropagation();if(e.key==='Escape')closeRd()},true);
 $('#v3x').onclick=close3d;addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#v3d').hidden){e.stopImmediatePropagation();close3d()}},true);
