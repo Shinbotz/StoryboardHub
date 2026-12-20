@@ -36,4 +36,5 @@ Each is ordinary JSON in your tab file. IDs and wiring follow the core rules; om
 | `w`,`h` | Card size set by the user's resize grip (new prompts start at 370×250). Never add or change them. |
 | `color` | Items (and edges): a `#hex` color the user picked. Never add or change it; keep it when editing. |
 | `categories` | Optional top-level list of folder paths: sets sidebar folder order and keeps empty folders. Leave it alone. |
+| `ref` | Items only, `true`: the user's 📌 Reference card (core Schema section). Only the user sets it. Never add, change or remove it. |
 | `sent` | Prompts only, set by the board when the user presses Send in Listen mode. Never set, change or remove it. It matters only in `rules/listen.md`. |

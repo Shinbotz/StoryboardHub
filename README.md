@@ -220,6 +220,25 @@ time you tell it "check the hub".
 
 An AI only does this when you ask. It never hands work to another AI on its own.
 
+## Reading while you work, and Reference cards
+
+Click a piece of writing on a card and it opens as a page in a panel on the right side of the board. The board next
+to it keeps working, so you can read and type a prompt at the same time. Open more pages and each one gets its own
+tab at the top of the panel. **⤓ End** jumps to the last lines. **📑 Pages** at the bottom of the board hides the
+panel and brings it back. A page updates by itself when its file changes.
+
+Some cards you want in front of you all the time: a list of names, the rules of your world, a style guide. Hover
+over the card and press **📌**. That makes it a **Reference card**:
+
+- It stays in the panel, first in the row of tabs, while you work anywhere on that AI's tab.
+- Your AI follows it for every prompt on that tab, so you do not have to say "use my name list" each time.
+
+Not sure what to press? **💡 Hints** at the bottom of the board explains the page panel and the 📌 button when
+they apply to what is on your screen.
+
+Press 📌 again to turn it off. A Reference card costs no extra AI tokens when its text is written on the card,
+because the AI reads the cards on its tab anyway. If the card links a file, the AI reads that file once per chat.
+
 ## Listen mode (optional, off by default)
 
 Normally your AI only looks at the board when you say "check the hub". That is the cheapest way to work, so it is

@@ -184,6 +184,13 @@ stand-in); a single result is an `item`.
 
 These are the fields you need on every job. Everything else is in `rules/fields.md`.
 
+**Reference cards (`"ref": true`, 📌 on the board).** An `item` the user marked this way is standing reference for
+your tab: a naming list, canon, a style guide. Apply every Reference card on your tab to every prompt you act on,
+without being told each time, and name the card in your reply when it changed what you wrote. Its `title` and `body`
+are already in the tab file you read. If its `media` is a text file, read that file once per session, and again when
+the user says it changed. Only the user sets `ref`: never add or remove it, and never edit a Reference card or its
+file unless a prompt asks for exactly that.
+
 **No tab file yet?** The board writes a tab's file the first time something is saved on that tab, so in a new project
 yours may not exist. Create it in the shape above with empty `nodes` and `edges`, using the `id` (as `tabId`) and
 `file` name that `config.json` gives your tab. Never create a file for a tab that is not listed in `config.json`.

@@ -226,9 +226,12 @@ body.ws #ws{display:flex}
 .mtxt{display:flex;flex-direction:column;width:100%;padding:0;border:1px solid var(--line2);background:var(--bg2);color:var(--fg);border-radius:6px;overflow:hidden;text-align:left;cursor:pointer}
 .mtxt .pg{display:block;height:150px;overflow:hidden;padding:12px 14px 0;font:400 .82rem/1.55 Georgia,'Times New Roman',serif;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-mask-image:linear-gradient(#000 65%,transparent);mask-image:linear-gradient(#000 65%,transparent)}
 .mtxt .pg.err{color:var(--red);font-family:inherit}.mtxt .pgf{display:flex;gap:8px;align-items:baseline;padding:6px 10px;border-top:1px solid var(--line2);color:var(--fg2);font-size:.76rem}.mtxt .pgf b{color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mtxt .pgf i{margin-left:auto;white-space:nowrap;font-style:normal}
-#rd{position:fixed;top:58px;right:10px;bottom:10px;width:min(600px,46vw);z-index:40}#rd[hidden]{display:none}
+#rd{position:absolute;top:10px;right:10px;bottom:10px;width:min(600px,46%);z-index:9}#rd[hidden]{display:none}#rd:not([hidden])~#hints{max-width:min(430px,calc(100% - min(600px,46%) - 34px))}
 .rdbox{width:100%;height:100%;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line2);border-radius:12px;box-shadow:0 20px 60px #000a;overflow:hidden}
-.rdbar{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line2)}.rdbar b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rdbar button{white-space:nowrap}.rdbar span{color:var(--fg2);font-size:.82rem}
+.rdbar{display:flex;gap:6px;align-items:flex-start;padding:8px 10px;border-bottom:1px solid var(--line2)}.rdbar button{white-space:nowrap}
+#rdTabs{display:flex;flex-wrap:wrap;gap:4px;min-width:0;flex:1;max-height:96px;overflow-y:auto}.rdt{display:flex;gap:6px;align-items:center;max-width:190px;padding:4px 8px;font-size:.84rem;color:var(--fg2)}.rdt b{overflow:hidden;text-overflow:ellipsis;font-weight:500}.rdt.on{border-color:var(--blue);color:var(--fg)}.rdt.on b{font-weight:700}.rdt i{font-style:normal;opacity:.55;padding:0 2px}.rdt i:hover{opacity:1;color:var(--red)}
+#rdN{padding:5px 14px;color:var(--fg2);font-size:.78rem;border-bottom:1px solid var(--line2)}.rdpage img{display:block;max-width:100%;border-radius:8px;margin:0 0 1em}.rdpage .rdnote{font:400 .82rem/1.5 system-ui,sans-serif;color:var(--fg2);margin:0 0 1.4em}
+.tools button.refon{border-color:var(--orange)}
 .rdpage{flex:1;overflow:auto;padding:28px min(64px,6vw) 64px;font:400 1.06rem/1.75 Georgia,'Times New Roman',serif;color:var(--fg);user-select:text;-webkit-user-select:text;cursor:text}.rdpage p{margin:0 0 1em}.rdpage h4{font-size:1.3rem;line-height:1.3;margin:1.5em 0 .6em}
 .nav .ear.off{opacity:.75}.psend.nol{border-color:var(--orange);color:var(--orange)}
 .m3d{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;padding:18px 8px;border:1px dashed var(--line2);background:var(--bg2);border-radius:6px;font-size:1.7rem}
@@ -359,11 +362,12 @@ body.ws #ws{display:flex}
   </aside>
   <div id="vp">
     <div id="world"><div id="boxes"></div><svg id="wires"><g id="edges"></g><path id="ghost" d=""/></svg><div id="nodes"></div><div id="edgeBtns" hidden><button id="edgeDel" title="Delete this wire (or press Delete)">✕</button><button id="edgeCol" class="swb" title="Wire color"></button><button id="edgeCm" title="Comment on this step: a note floating above the wire">C</button></div></div>
-    <div id="hud"><button id="hintBtn" title="Show or hide tips">💡 Hints</button><button id="fit" title="Fit to view (F)">⤢ Fit</button><span id="zoom">100%</span></div>
+    <div id="hud"><button id="hintBtn" title="Show or hide tips">💡 Hints</button><button id="fit" title="Fit to view (F)">⤢ Fit</button><button id="rdBtn" hidden title="Show or hide the pages you opened and your 📌 Reference cards, beside the board"></button><span id="zoom">100%</span></div>
     <div id="vpEmpty" hidden><div><p id="vpMsg"></p><button id="vpAdd" title="Add a folder or a card">+</button><div id="vpMenu" hidden><button data-q="cat">📁 New folder</button><button data-q="node">▣ New card</button></div></div></div>
     <div id="picker" hidden><div class="pk">Add card</div><button data-type="prompt">💬 Prompt</button><button data-type="picture">🖼 Picture</button><button data-type="item">▣ Item</button><button data-type="group">▤ Group</button><button data-type="dictation" title="A prompt that keeps your exact words: the AI turns what you say into a PNG page you can re-read">🎙 Dictation</button><button data-type="writer" title="A writing card with three rows: Writing (the words), Imagery (pictures) and Choices (paths the reader can pick, for branching stories). Pull a pin off a row to prompt that part">✍ Writer</button><button data-type="portal">↗ Link-out</button></div>
     <div id="selBox" hidden></div><div id="rowGhost" hidden></div><div id="selBar" hidden><b id="selN"></b><button id="selBoxBtn" title="Wrap the selected cards in a comment box (C)">▭<span class="lng"> Comment box</span></button><button id="selMove" title="Move the selected cards to another tab">⇄<span class="lng"> Move to another tab</span></button><button id="selDel" class="danger" title="Delete the selected cards">🗑</button><button id="selClr" title="Clear the selection (Esc)">✕</button></div>
-    <div id="holdTip" hidden>✋ Holding the board · click or Esc to drop</div><div id="hints" hidden><div id="hintT"></div><div class="hrow" id="hintRow"><button id="hintPrev" title="The tip before">‹</button><span id="hintN"></span><button id="hintNext" title="Another tip">›</button><span class="spacer"></span><span class="hk">🖱 Mouse and keys: ⚙ Settings › Controls</span></div><div class="hrow" id="demoRow" hidden><em class="cost free">Demo · no AI, no tokens</em><span id="demoN"></span><span class="spacer"></span><button id="demoBack" title="Go back to the first step">↺ Start over</button><button id="demoEnd" title="Stop the demo and take the demo project off your board">End demo</button><button id="demoGo" class="pri"></button></div></div>
+    <div id="holdTip" hidden>✋ Holding the board · click or Esc to drop</div><div id="rd" hidden><div class="rdbox"><div class="rdbar"><div id="rdTabs"></div><button id="rdEnd" title="Jump to the last lines">⤓ End</button><button id="rdX" title="Hide this panel. Your pages and Reference cards stay: 📑 Pages at the bottom of the board brings it back">✕</button></div><div id="rdN"></div><div id="rdP" class="rdpage" tabindex="0"></div></div></div>
+<div id="hints" hidden><div id="hintT"></div><div class="hrow" id="hintRow"><button id="hintPrev" title="The tip before">‹</button><span id="hintN"></span><button id="hintNext" title="Another tip">›</button><span class="spacer"></span><span class="hk">🖱 Mouse and keys: ⚙ Settings › Controls</span></div><div class="hrow" id="demoRow" hidden><em class="cost free">Demo · no AI, no tokens</em><span id="demoN"></span><span class="spacer"></span><button id="demoBack" title="Go back to the first step">↺ Start over</button><button id="demoEnd" title="Stop the demo and take the demo project off your board">End demo</button><button id="demoGo" class="pri"></button></div></div>
   </div>
 </section>
 <div id="v3d" hidden><div class="v3bar"><b id="v3t"></b><select id="v3anim" hidden></select><button id="v3play" hidden>⏸</button><button id="v3studio" title="Studio lighting: soft reflections so glass and metal read right (off = plain lights)">💡 Studio</button><span class="spacer"></span><span class="v3hint">WASD move · Q/E down/up · Shift faster · drag to orbit · right-drag = pan · scroll = zoom</span><button id="v3x">✕ Close</button></div><div id="v3c"></div><div id="v3msg"></div></div>
@@ -426,7 +430,6 @@ body.ws #ws{display:flex}
   <p class="snote pj" style="margin:0">To update Storyboard Hub itself, open ⚙ Settings from the <b>All projects</b> page.</p>
   <div class="mrow"><span class="snote" id="verNote" style="margin:0"></span><a id="tipLink" hidden target="_blank" rel="noopener">☕ Like it? Buy me a coffee ↗</a><span class="spacer"></span><button id="setClose" class="pri">Done</button></div>
 </div></div>
-<div id="rd" hidden><div class="rdbox"><div class="rdbar"><b id="rdT"></b><span id="rdN"></span><span class="spacer"></span><button id="rdEnd" title="Jump to the last lines">⤓ End</button><button id="rdX" title="Close this page (the board stays as it is)">✕ Close</button></div><div id="rdP" class="rdpage" tabindex="0"></div></div></div>
 <div id="askOvl" class="ovl" hidden><form class="dlg" id="askBox"><h3 id="askT"></h3><p class="snote" id="askM"></p><div class="seg" id="askL"></div><input id="askI" autocomplete="off">
   <div class="mrow"><span class="spacer"></span><button type="button" id="askNo">Cancel</button><button type="submit" id="askOk" class="pri">OK</button></div></form></div>
 <div id="pickOvl" class="ovl" hidden><div class="dlg"><h3 id="plT"></h3><input id="plQ" placeholder="Search…" autocomplete="off"><div class="plist" id="plL"></div>
@@ -675,7 +678,7 @@ function renderFoot(){const f=$('#sideFoot');if(!f)return;const ct=cur();f.style
 const orderKey=()=>'sbh.order:'+S.project;
 function ordered(){const ord=JSON.parse(localStorage.getItem(orderKey())||'[]').map(String),pos=t=>{const i=ord.indexOf(String(t.meta.id));return i<0?1e9:i};
   return S.tabs.map((t,i)=>({t,i})).sort((a,b)=>pos(a.t)-pos(b.t)||a.i-b.i)}
-function renderNav(){
+function renderNav(){rdDraw();
   if(S.view==='projects'||S.view==='setup'){$('#nav').innerHTML='';return}
   $('#nav').innerHTML=`<button class="nav ${S.view==='home'?'on':''}" data-v="home" title="Project home: ${esc(S.cfg.title||S.project)}">▣ <span class="lbl">${esc(S.cfg.title||S.project)}</span></button>`+ordered().map(({t,i})=>{const s=stats(t);
     return `<button class="nav ${S.view===i?'on':''}" draggable="true" data-v="${i}" title="${esc(t.meta.id+' · '+t.meta.label+(t.meta.role?' · '+t.meta.role:''))}" style="--c:${esc(t.meta.color||'#7aa2f7')}"><span class="dot"></span><span class="num">${esc(t.meta.id)}</span><span class="lbl">${esc(t.meta.label)}</span>${lsOn(t)?`<span class="ear" title="${esc(t.meta.label)} is listening: press ➤ Send on a prompt and it picks it up by itself">👂</span>`:S.cfg&&S.cfg.listen&&t.project===S.project&&isAiTab(t.meta)?`<span class="ear off" title="${esc(t.meta.label)} is NOT listening. Say &quot;check the hub&quot; in its chat to start it. Until then a prompt you Send just waits.">💤</span>`:''}${s.fresh?`<span class="bub c" title="${s.fresh} completed: the AI finished, not looked at yet">${s.fresh}</span>`:''}</button>`}).join('')}
@@ -729,7 +732,7 @@ function mediaHtml(m){const s=esc(mediaSrc(m));if(IMG.test(m))return `<div class
   if(AUD.test(m))return `<div class="media"><audio controls preload="metadata" src="${s}"></audio></div>`;
   if(VID.test(m))return `<div class="media"><video src="${s}" autoplay loop muted playsinline></video></div>`;
   if(MDL.test(m))return `<div class="media"><button class="m3d" data-a="view3d" data-src="${s}" title="Open the 3D viewer">🧊 <b>${esc(m.split('/').pop())}</b><span>Click to view in 3D</span></button></div>`;
-  if(TXT.test(m)){txtHead(m);return `<div class="media"><button class="mtxt" data-a="viewtext" data-m="${esc(m)}" title="Open it as a page next to the board">${txtIn(m)}</button></div>`}
+  if(TXT.test(m)){txtHead(m);return `<div class="media"><button class="mtxt" data-a="viewtext" data-m="${esc(m)}" title="Open it as a page beside the board. Open several and switch between them with the tabs at the top of the panel">${txtIn(m)}</button></div>`}
   return `<div class="media"><div class="miss">${s}</div></div>`}
 /* Writing on a card: a linked .md/.txt/.docx shows as a page. The board reads the file itself (no AI involved): the card holds the
    opening, the reader (click) the whole text. Openings are kept for 30 s, then quietly fetched again the next time the card is drawn. */
@@ -740,11 +743,32 @@ function txtHead(m){const P=S.project,k=P+'|'+m,c=txtC.get(k);if(c&&Date.now()-c
   fetch(api(P)+'/text?head=1&path='+encodeURIComponent(m),{cache:'no-store'}).then(async r=>{const j=await r.json().catch(()=>({}));return r.ok?j:{err:j.error||'HTTP '+r.status}}).catch(()=>({err:'the board could not be reached'}))
     .then(j=>{const o=txtC.get(k)||{};txtC.set(k,{...j,at:Date.now()});if(o.text===j.text&&o.err===j.err&&o.words===j.words)return;document.querySelectorAll('.mtxt').forEach(b=>{if(b.dataset.m===m)b.innerHTML=txtIn(m)})})}
 const mdLite=t=>esc(t).replace(/^(#{1,6} .*)$/gm,'\n\n$1\n\n').split(/\n{2,}/).map(p=>p.trim()?p:'').filter(Boolean).map(p=>{const hd=/^#{1,6} /.test(p),x=p.replace(/^#{1,6} /,'').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/(^|[\s(])\*([^*\s][^*\n]*)\*/g,'$1<i>$2</i>').replace(/\n/g,'<br>');return hd?`<h4>${x}</h4>`:`<p>${x}</p>`}).join('');
-async function readText(m,title){const pg=$('#rdP');$('#rdT').textContent='📄 '+title;$('#rdN').textContent=txtName(m);pg.textContent='Loading…';$('#rd').hidden=false;
-  try{const r=await fetch(api(S.project)+'/text?path='+encodeURIComponent(m),{cache:'no-store'}),j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'HTTP '+r.status);
-    pg.innerHTML=mdLite(j.text)||'<p>(this file is empty)</p>';pg.scrollTop=0;$('#rdN').textContent=`${j.words.toLocaleString()} ${j.words===1?'word':'words'} · ${txtName(m)}`}
-  catch(e){pg.textContent='This file cannot be shown: '+e.message}}
-const closeRd=()=>{$('#rd').hidden=true;$('#rdP').textContent=''};
+/* The page panel: a side panel with one tab per page. 📌 Reference cards of the tab you are on are always in it (first); a
+   page you open from a card is added after them. It is not a pop-up: the board stays usable, so a prompt can be typed while reading. */
+const RD={open:[],cur:'',hide:false,proj:null,files:new Map(),html:'',strip:''};
+function rdTabs(){const t=cur();if(!t)return [];const refs=t.data.nodes.filter(n=>n.ref&&typ(n)==='item').map(n=>({k:'c|'+n.id,id:n.id,m:TXT.test(n.media||'')?n.media:'',title:n.title||n.id,pin:true}));
+  return refs.concat(RD.open.filter(o=>!refs.some(r=>r.m&&r.m===o.m)))}
+function rdOpen(m,title){const r=rdTabs().find(x=>x.m===m);if(!r)RD.open.push({k:'f|'+m,m,title});RD.cur=r?r.k:'f|'+m;RD.hide=false;rdDraw()}
+function rdDraw(){const box=$('#rd'),btn=$('#rdBtn');if(RD.proj!==S.project){RD.proj=S.project;RD.open=[];RD.cur='';RD.hide=false}
+  const tabs=rdTabs();btn.hidden=!tabs.length;if(tabs.length)btn.textContent=`📑 Pages (${tabs.length})`;btn.classList.toggle('on',!!tabs.length&&!RD.hide);
+  box.hidden=!tabs.length||RD.hide;if(box.hidden){RD.html=RD.strip='';return}
+  const c=tabs.find(x=>x.k===RD.cur)||tabs[0];RD.cur=c.k;
+  const strip=tabs.map(x=>`<button class="rdt${x.k===c.k?' on':''}" data-k="${esc(x.k)}" title="${esc(x.title)}${x.pin?' · Reference card: it stays here, and your AI follows it for every prompt on this tab':''}">${x.pin?'📌':'📄'}<b>${esc(x.title)}</b>${x.pin?'':`<i data-x="${esc(x.k)}" title="Close this page">✕</i>`}</button>`).join('');
+  if(strip!==RD.strip){RD.strip=strip;$('#rdTabs').innerHTML=strip;$('#rdTabs .on')?.scrollIntoView({block:'nearest',inline:'nearest'})}
+  rdShow(c)}
+function rdPut(html,note){const pg=$('#rdP');$('#rdN').textContent=note;if(html===RD.html)return;const same=pg.dataset.k===RD.cur,top=pg.scrollTop;RD.html=html;pg.innerHTML=html;pg.dataset.k=RD.cur;pg.scrollTop=same?top:0}
+function rdShow(c){const n=c.id?find(cur().data,c.id):null;
+  let head=n?`<h4>${esc(n.title||n.id)}</h4>${n.media&&IMG.test(n.media)?`<img src="${esc(mediaSrc(n.media))}" alt="">`:''}${n.body?`<p>${esc(n.body).replace(/\n/g,'<br>')}</p>`:''}${Array.isArray(n.checks)&&n.checks.length?`<p>${n.checks.map(k=>(k&&k.done?'☑ ':'☐ ')+esc(k&&k.t||'')).join('<br>')}</p>`:''}`:'';
+  if(!c.m)return rdPut(head||'<p>(this card is empty)</p>',c.pin?'📌 Reference card · your AI follows it for every prompt on this tab':'');
+  const f=RD.files.get(c.m);if(!f||Date.now()-f.at>8000)rdLoad(c.m);
+  const note=(c.pin?'📌 Reference · ':'')+(f&&isNum(f.words)?f.words.toLocaleString()+(f.words===1?' word · ':' words · '):'')+txtName(c.m);
+  rdPut(head+(f&&f.err?`<p class="rdnote">This file cannot be shown: ${esc(f.err)}</p>`:f&&f.text!=null?mdLite(f.text)||'<p>(this file is empty)</p>':'<p class="rdnote">Loading…</p>'),note)}
+function rdLoad(m){const P=S.project,o=RD.files.get(m)||{};RD.files.set(m,{...o,at:Date.now()});
+  fetch(api(P)+'/text?path='+encodeURIComponent(m),{cache:'no-store'}).then(async r=>{const j=await r.json().catch(()=>({}));return r.ok?j:{err:j.error||'HTTP '+r.status}}).catch(()=>({...o,err:o.text!=null?undefined:'the board could not be reached'}))
+    .then(j=>{if(P!==S.project)return;RD.files.set(m,{...j,at:Date.now()});if(j.text!==o.text||j.err!==o.err)rdDraw()})}
+/* a file open in the panel is looked at again every 10 s while the panel shows it, so edits made in another program appear by themselves */
+setInterval(()=>{if($('#rd').hidden||document.hidden)return;const c=rdTabs().find(x=>x.k===RD.cur);if(c&&c.m)rdLoad(c.m)},10000);
+const closeRd=()=>{RD.hide=true;rdDraw()};
 const isQ=n=>Array.isArray(n.options)&&n.options.length>0;
 /* listen mode: is this tab's AI waiting right now? The tab shows 👂 or 💤, and Send says so before it is pressed */
 const lsOn=t=>!!(t&&S.listening&&S.listening.has(t.project+'/'+t.meta.file)),sendLbl=t=>lsOn(t)?'➤ Send':'➤ Send · not listening',
@@ -789,9 +813,9 @@ function cardEl(t,n){
     (ty==='comment'?`<textarea class="ctext" placeholder="Your note on this step…">${esc(n.body||'')}</textarea>`:n.body?`<div class="body">${esc(n.body)}</div>`:'');return el}
   const PT='Pin: drag into empty space to add a card, or onto another card to connect';
   const PTL='In pin: drag into empty space to add a card, or onto another card to connect. If a wire already comes in, dragging picks that wire up so you can drop it on another card (Shift-drag to add another input instead)';
-  let h=`<i class="pin l" title="${PTL}"></i>${ty==='group'?'':`<i class="pin r" title="${PT}"></i>`}<i class="grip" title="Drag to resize"></i><div class="tools"><button data-a="edit" title="Edit">✎</button>${ic?'<button data-a="color" title="Card color"><i class="sw"></i></button>':''}<button data-a="link" title="Add cross-tab link-out">↗</button><button data-a="del" title="Delete">🗑</button></div>`;
+  let h=`<i class="pin l" title="${PTL}"></i>${ty==='group'?'':`<i class="pin r" title="${PT}"></i>`}<i class="grip" title="Drag to resize"></i><div class="tools"><button data-a="edit" title="Edit">✎</button>${ic?'<button data-a="color" title="Card color"><i class="sw"></i></button>':''}<button data-a="link" title="Add cross-tab link-out">↗</button>${ty==='item'?`<button data-a="ref" class="${n.ref?'refon':''}" title="${n.ref?'This is a Reference card. Click to stop using it as one':'Make this a Reference card: it stays open beside the board, and your AI follows it for every prompt on this tab'}">📌</button>`:''}<button data-a="del" title="Delete">🗑</button></div>`;
   if(ty==='portal'){const L=lookup(n.target);h+=`<div class="hd"><span class="badge">${esc(n.id)}</span><span class="tp">portal</span><span class="ttl">Link-out</span></div><div class="portal">→ <b>${esc(n.target||'?')}</b> ${esc(L?L.t.meta.label:'(unknown tab)')} <span>${esc(n.title||L?.node?.title||'')}</span></div>`}
-  else{h+=`<div class="hd"><span class="badge">${esc(n.id)}</span><span class="tp">${n.dictation?'🎙 dict':ty==='message'&&isQ(n)?'❓ question':(ty==='item'&&n.kind)||(ty==='prompt'&&(KINDS[n.kind]||{}).prompt)?esc(kindTag(n)):esc(ty)}</span><span class="ttl">${esc(n.title||(ty==='prompt'?'':'Untitled'))}</span>${Array.isArray(n.checks)&&n.checks.length?`<span class="tp" title="Lines ticked">${n.checks.filter(c=>c&&c.done).length}/${n.checks.length}</span>`:''}${n.media&&isLinked(n.media)?`<span class="lnkb" title="Linked: ${esc(n.media)}">🔗</span>`:''}</div>`;
+  else{h+=`<div class="hd"><span class="badge">${esc(n.id)}</span><span class="tp">${n.dictation?'🎙 dict':ty==='message'&&isQ(n)?'❓ question':(ty==='item'&&n.kind)||(ty==='prompt'&&(KINDS[n.kind]||{}).prompt)?esc(kindTag(n)):esc(ty)}</span><span class="ttl">${esc(n.title||(ty==='prompt'?'':'Untitled'))}</span>${Array.isArray(n.checks)&&n.checks.length?`<span class="tp" title="Lines ticked">${n.checks.filter(c=>c&&c.done).length}/${n.checks.length}</span>`:''}${n.ref?'<span class="lnkb" title="Reference card: your AI follows it for every prompt on this tab">📌</span>':''}${n.media&&isLinked(n.media)?`<span class="lnkb" title="Linked: ${esc(n.media)}">🔗</span>`:''}</div>`;
     if(n.path&&ty==='item')h+=`<div class="path">📁 ${esc(n.path)}</div>`;
     if(n.due&&ty!=='prompt')h+=`<button class="due" data-a="due" title="Due date: click to change or clear it">📅 ${esc(n.due)}</button>`;
     if(isNum(n.cost)&&n.kind!=='total')h+=`<button class="due" data-a="cost" data-to="${esc(n.id)}" title="Amount (a Total card adds these up): click to change it">🧮 ${esc(fmtAmt(n.cost))}</button>`;
@@ -819,7 +843,7 @@ function cardEl(t,n){
   el.querySelectorAll('audio').forEach(m=>m.addEventListener('error',()=>{m.outerHTML=miss()}));
   return el}
 function folderSet(t,f){const s=new Set();for(const r of roots(t)){const p=String(r.path||'');if(p===f||p.startsWith(f+'/'))component(t,r.id).forEach(id=>s.add(id))}return s}
-function renderCanvas(){const t=cur(),box=$('#nodes'),picking=!S.iso&&S.isoFolder==null;
+function renderCanvas(){rdDraw();const t=cur(),box=$('#nodes'),picking=!S.iso&&S.isoFolder==null;
   /* a redraw (an AI write merged in, a reload) must not kill the box being typed in: remember it and its cursor, give them back below */
   const ae=document.activeElement,fc=ae&&box.contains(ae)&&ae.matches('textarea,input')&&ae.closest('.card')?{id:ae.closest('.card').dataset.id,cls:ae.className,a:ae.selectionStart,b:ae.selectionEnd,top:ae.scrollTop}:null;
   const vis=S.iso?component(t,S.iso):S.isoFolder!=null?folderSet(t,S.isoFolder):picking?new Set():null;box.innerHTML='';S.vis=vis;
@@ -1284,6 +1308,7 @@ $('#nodes').addEventListener('click',e=>{const b=e.target.closest('button[data-a
     return ask({title:'Your answer',input:{value:n.answer&&!n.options.includes(n.answer)?n.answer:'',placeholder:'Type your answer'},ok:'Answer'}).then(a=>{if(typeof a==='string')put(a.trim())})}
   switch(b.dataset.a){
     case 'edit':return openEditor(id);case 'del':return delNode(id);case 'link':return addPortal(id);
+    case 'ref':{const on=!n.ref;mutate(t,{t:'set',id,v:{ref:on||null}});clearTimeout(t.timer);save(t);if(on){RD.cur='c|'+id;RD.hide=false;toast(`${n.title||id} is now a Reference card: it stays beside the board, and ${t.meta.label} follows it for every prompt.`,'',{ms:7000})}return renderCanvas()}
     case 'color':return showSwatches(b,itemColor(n),c=>{mutate(t,{t:'set',id,v:{color:c}});renderTree();renderCanvas()},n.color);
     case 'ok':return acceptCandidate(t,n);
     case 'dismiss':{/* Got it: drop the message and reset the prompt it answered (emptied, pending) for a fresh request */
@@ -1304,7 +1329,7 @@ $('#nodes').addEventListener('click',e=>{const b=e.target.closest('button[data-a
     case 'gdel':return gdel(t,n,b.dataset.entry);
     case 'goto':{const to=b.dataset.to;if(!elOf(to))return;select(to);return centerOn(to)}
     case 'no':mutate(t,{t:'set',id,v:{status:n.status==='rejected'?'active':'rejected'}});return renderAll();
-    case 'view3d':return view3d(b.dataset.src,n.title||id);case 'viewtext':return readText(b.dataset.m,n.title||id);case 'mic':return dictate(b.closest('.card').querySelector('textarea'),b)}});
+    case 'view3d':return view3d(b.dataset.src,n.title||id);case 'viewtext':return rdOpen(b.dataset.m,n.title||id);case 'mic':return dictate(b.closest('.card').querySelector('textarea'),b)}});
 /* tick-list: ticking a line or adding one (Enter) saves straight away */
 $('#nodes').addEventListener('change',e=>{const c=e.target;if(c.dataset.chk==null)return;const t=cur(),n=find(t.data,c.closest('.card').dataset.id);if(!n||!Array.isArray(n.checks))return;
   mutate(t,{t:'set',id:n.id,v:{checks:n.checks.map((x,i)=>i===+c.dataset.chk?{...x,done:c.checked}:x)}});renderCanvas()});
@@ -1449,6 +1474,12 @@ function hintList(){const t=cur();if(!t)return[];const L=[],pt=ptCur().v,shown=[
   L.push("Want something from your AI? Pull a card's pin and pick <b>💬 Prompt</b>.",'Double-click a card to change it.',"Wired to the wrong card? Drag the pin on the card's left side.",
     pt==='video'?'A shot goes left to right: <b>First image</b>, <b>Last image</b>, <b>Video script</b>.':['book','story'].includes(pt)?'A <b>✍ Writer</b> card is one scene: the words, the pictures, the choices.':'<b>⚖ Compare</b> shows options side by side. <b>🧮 Total</b> adds up prices.',
     '<b>💾</b> at the top saves a copy of this project.');
+  /* writing on cards, the page panel and Reference cards: each hint only when it applies to what is on screen */
+  const hasTxt=shown.some(n=>TXT.test(n.media||'')),tabs=rdTabs();
+  if(hasTxt)L.push('Click the page on a card to read it <b>beside the board</b>. You can keep typing while it is open.');
+  if(tabs.length>1&&!RD.hide)L.push('Each open page has a <b>tab</b> at the top of the panel. Click a tab to switch, <b>✕</b> to close it.');
+  if(tabs.length&&RD.hide)L.push('<b>📑 Pages</b> at the bottom brings your pages back.');
+  if(shown.some(n=>typ(n)==='item'))L.push(t.data.nodes.some(n=>n.ref)?`A <b>📌</b> card stays beside the board, and ${esc(who)} follows it for every prompt. Press 📌 again to turn it off.`:`Have a list ${esc(who)} should always follow (names, rules, a style)? Hover over that card and press <b>📌</b>.`);
   return L}
 function renderHint(){const h=$('#hints');let d=demoOn();const t=cur();
   if(d&&t){demoTick(d,t);d=demoOn()}
@@ -2109,7 +2140,10 @@ async function view3d(src,title){const box=$('#v3d'),msg=$('#v3msg');box.hidden=
   try{if(!V3)V3=await initV3();await V3.load(src);msg.textContent=''}catch(e){console.error(e);const m=String(e.message||e);
     msg.textContent=/\b404\b/.test(m)?'File not found: it may have moved or been renamed.':/\b403\b/.test(m)?'This file is not inside a linked folder (⚙ Settings › Linked folders).':'Could not open this model: '+m}}
 function close3d(){$('#v3d').hidden=true;V3&&V3.clear()}
-$('#rdX').onclick=closeRd;$('#rdEnd').onclick=()=>{const p=$('#rdP');p.scrollTop=p.scrollHeight};
+/* the panel sits inside the board area (so it never covers the sidebar, wherever that is docked): keep its own clicks and scrolling from reaching the board under it */
+['wheel','pointerdown','mousedown','dblclick','click','contextmenu','auxclick','dragstart'].forEach(ev=>$('#rd').addEventListener(ev,e=>e.stopPropagation()));
+$('#rdX').onclick=closeRd;$('#rdEnd').onclick=()=>{const p=$('#rdP');p.scrollTop=p.scrollHeight};$('#rdBtn').onclick=()=>{RD.hide=!RD.hide;rdDraw()};
+$('#rdTabs').addEventListener('click',e=>{const x=e.target.closest('[data-x]'),b=e.target.closest('.rdt');if(x){RD.open=RD.open.filter(o=>o.k!==x.dataset.x);return rdDraw()}if(b){RD.cur=b.dataset.k;rdDraw()}});
 /* the reader is a side panel, not a pop-up: the board next to it stays usable, so a prompt can be typed while reading. Keys pressed inside the page stay in it */
 addEventListener('keydown',e=>{if($('#rd').hidden||!(e.target instanceof Element)||!e.target.closest('#rd'))return;e.stopImmediatePropagation();if(e.key==='Escape')closeRd()},true);
 $('#v3x').onclick=close3d;addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#v3d').hidden){e.stopImmediatePropagation();close3d()}},true);
